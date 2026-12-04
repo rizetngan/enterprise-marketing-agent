@@ -328,6 +328,6 @@ draw=function(){
   if(S.jump){S.jump=null;requestAnimationFrame(()=>{scrollTo(0,0);root.focus({preventScroll:true});});}
  }else{stableDraw();}
 };
-draw();
+if(S.view!=='channels')draw();
 scheduleStep();
 addEventListener('scroll',()=>{clearTimeout(scrollSave);scrollSave=setTimeout(()=>{if(['agent','review'].includes(S.view))keepRun();saveSession();},160);},{passive:true});

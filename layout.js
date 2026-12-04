@@ -22,16 +22,16 @@ function gelTrend(){
  lo=Math.max(0,Math.floor(lo*2)/2);hi=Math.ceil(hi*2)/2;
  const x=d=>L+(R-L)*(d-start)/Math.max(1,end-start), y=v=>T+H-H*(v-lo)/Math.max(.1,hi-lo),axis=(n,d=0)=>N(n,d);
  const unit=(hi-lo)>2?.5:.25;
- const defs='<defs><linearGradient id="roiArea" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0%" stop-color="#58c0aa" stop-opacity=".36"/><stop offset="100%" stop-color="#d0efe8" stop-opacity=".13"/></linearGradient><linearGradient id="warnBand"><stop stop-color="#fde8cf" stop-opacity=".78"/><stop offset="100%" stop-color="#f9e9d3" stop-opacity=".52"/></linearGradient></defs>';
+ const defs='';
  let o=defs+'<rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+H+'" rx="9" fill="#edf8f8" opacity=".38"/>';
  const a=Math.max(29,start), z=Math.min(end,35);
- if(a<=z&&end>start){const left=x(a), bw=Math.max(3,x(z)-left+(z<end?(R-L)/Math.max(1,end-start)*.48:0));o+='<rect x="'+left+'" y="'+T+'" width="'+bw+'" height="'+H+'" rx="7" fill="url(#warnBand)"/><text class="axis alert-label" x="'+(left+bw-10)+'" y="'+(T+18)+'" text-anchor="end">异常期</text>'}
+ if(a<=z&&end>start){const left=x(a), bw=Math.max(3,x(z)-left+(z<end?(R-L)/Math.max(1,end-start)*.48:0));o+='<rect x="'+left+'" y="'+T+'" width="'+bw+'" height="'+H+'" rx="7" fill="#efe1d4"/><text class="axis alert-label" x="'+(left+bw-10)+'" y="'+(T+18)+'" text-anchor="end">异常期</text>'}
  const step=small?Math.max(.5,unit):unit;
  for(let v=lo;v<=hi+.00001;v+=step){o+='<path d="M'+L+','+y(v)+' H'+R+'" stroke="#91a9aa" opacity=".23" stroke-width=".65"/><text class="axis" x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+axis(v,v%1===0?1:v%0.5===0?1:2)+'</text>'}
  if(Number.isFinite(bv))o+='<path d="M'+L+','+y(bv)+' H'+R+'" stroke="#5e9695" stroke-dasharray="5 5" opacity=".8"/>';
  const pts=mm.filter(z=>Number.isFinite(z.roi)); const xy=pts.map(z=>x(z.d)+','+y(z.roi)).join(' ');
  if(pts.length>1){
-  o+='<path d="M'+x(pts[0].d)+','+(T+H)+' L'+xy+' L'+x(pts.at(-1).d)+','+(T+H)+' Z" fill="url(#roiArea)"/>';
+  o+='<path d="M'+x(pts[0].d)+','+(T+H)+' L'+xy+' L'+x(pts.at(-1).d)+','+(T+H)+' Z" fill="#dce8da" fill-opacity=".55"/>';
   pts.slice(1).forEach((z,i)=>{const u=pts[i];if(z.d-u.d!==1)return;o+='<line x1="'+x(u.d)+'" y1="'+y(u.roi)+'" x2="'+x(z.d)+'" y2="'+y(z.roi)+'" stroke="#008c78" stroke-width="2.7" stroke-linecap="round" '+(z.est?'stroke-dasharray="5 4"':'')+'/>'});
  }
  const notices=small?[start,Math.round((start+end)/2),end]:[start,start+Math.round((end-start)*.28),Math.round((start+end)/2),start+Math.round((end-start)*.76),end];
