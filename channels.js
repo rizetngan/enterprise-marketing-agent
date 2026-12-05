@@ -1,3 +1,4 @@
+
 'use strict';
 const X=ChannelData;
 const xs=()=>S.cross||=( {source:'all',sku:'SKU-315',start:29,end:35,step:'inspect',saved:[],openId:null,point:null,run:null,origin:'home'} );
@@ -153,7 +154,7 @@ function xRunPanel(){
   s.step==='rejected'?'<div class="buttons">'+b('再调查一次','crossRedo','','plain')+'</div>':
   s.step==='more'?'<p class="notice">补查不会另起一轮。可展开来源，核对缺的券规则或售后记录。</p><div class="buttons">'+b('重新核对证据','crossSupplement','','primary')+'</div>':
   '<div class="buttons">'+b('提交人工审核','crossReview','','primary')+b('收起调查','crossHide','','plain')+'</div>';
- return '<section id="cross-result" class="surface diagnosis cross-run" tabindex="-1"><div class="diagnosis-top"><div><p class="diagnosis-tag">Agent 查证 · '+status+'</p><h2>'+xEsc(r.result.title)+'</h2><p>'+xEsc(scope)+'</p></div></div><p class="diagnosis-lead">'+xEsc(r.result.note)+'</p>'+xProofs(r.result)+(r.followup?'<details class="flow-scope" open><summary>补查结果</summary><p>'+xEsc(r.followup)+'</p></details>':'')+actions+'</section>';
+ return '<section id="cross-result" class="surface diagnosis cross-run" tabindex="-1"><div class="diagnosis-top"><div><p class="diagnosis-tag">Agent 查证 · '+status+'</p><h2>'+xEsc(r.result.title)+'</h2><p>'+xEsc(scope)+'</p></div></div><p class="diagnosis-lead">'+xEsc(r.result.note)+'</p>'+xProofs(r.result)+(r.followup?'<details class="flow-scope" open><summary>补查结果</summary><p>'+xEsc(r.followup)+'</p></details>':'')+actions+b('在调查工作台打开证据图','crossGraph','','plain')+'</section>';
 }
 function xHistory(){
  const s=xs(), all=[...(s.run&&['inspect','review','more'].includes(s.step)?[{...s.run,phase:s.step}]:[]),...(Array.isArray(s.saved)?s.saved:[])];
