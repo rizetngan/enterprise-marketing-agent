@@ -1,3 +1,4 @@
+
 'use strict';
 /* Presentation adapter. Existing app owns all datasets, actions and saved investigation state. */
 let wbRoute=null, wbSource=null, wbChoice=null;
@@ -64,18 +65,13 @@ function wbPartition(){
   addfoot(row);
  }else if(view==='agent'){
   if(sel('.short-progress'))toolbar.append(sel('.short-progress'));
-  tab('evidence','调查证据',sel('.agent-surface'));addfoot(row);
+  tab('investigation','调查工作台',sel('.investigation-desk')||sel('.agent-surface'));addfoot(row);
  }else if(view==='review'){
-  const panel=sel('.review-surface'), body=panel?.querySelector('.review-content');
-  if(body){
-   const proofs=body.querySelector('.details');
-   const decision=body.querySelector('.decisions');
-   const controls=body.querySelector('.flow-select');
-   const area=wbNode('div','wb-split');
-   const evidence=wbGroup('已核实的依据',proofs), decider=wbGroup('人工决定',decision,controls);
-   body.replaceChildren(wbMove(area,evidence,decider));tab('review','复核与决定',panel);
-  }else tab('review','复核与决定',panel);
-  addfoot(row);
+  if(sel('.short-progress'))toolbar.append(sel('.short-progress'));
+  tab('review','人工签批',sel('.investigation-desk')||sel('.review-surface'));addfoot(row);
+ }else if(view==='result'){
+  if(sel('.short-progress'))toolbar.append(sel('.short-progress'));
+  tab('result','处置归档',sel('.investigation-desk')||sel('.review-surface'));addfoot(row);
  }else if(view==='stock'||view==='cvr'){
   const layout=sel('#diagnosis-source'), [data,other]=layout?[...layout.children]:[];
   if(layout&&data)layout.replaceChildren(data);
@@ -144,7 +140,7 @@ function wbPartition(){
  if(active)active.scrollTop=wbScrolls.get(active.dataset.paneKey)||0;
  if(focus&&focus!==document.body&&focus.isConnected&&!focus.closest('[hidden]')&&!S.showFilters)focus.focus({preventScroll:true});
  document.querySelectorAll('nav [aria-current="page"]').forEach(n=>n.removeAttribute('aria-current'));
- const rootArea=['roi','agent','review','watch','result'].includes(view)?'home':view;
+ const rootArea=['agent','review','result'].includes(view)?'agent':view;
  document.querySelector('[data-wb-route="'+rootArea+'"]')?.setAttribute('aria-current','page');
 }
 function wbShow(key,putFocus=false){
