@@ -599,5 +599,3 @@ document.addEventListener('input',e=>{
  const q=g.search.trim().toLowerCase();
  document.querySelectorAll('.inv-evidence-row').forEach(row=>{row.hidden=!!q&&!row.textContent.toLowerCase().includes(q);});
 });
-
-\n
