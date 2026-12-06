@@ -47,9 +47,9 @@ const INV_MEMBER_EDGES = [
  {from:'onboard',to:'gate',label:'干预建议'}
 ];
 const INV_MEMBER_CLAIMS = [
- {id:'c1',code:'CLAIM 01',title:'未激活样本集中卡在兑换码入口',body:'未激活订单关联客服文本后，主要阻塞发生在找到兑换码并完成绑定这一前置步骤。',nodes:['funnel','inactive','redeem'],filter:r=>r.blocker==='redeem'},
- {id:'c2',code:'CLAIM 02',title:'少量用户绑定后停在首学引导',body:'已完成注册绑定的未激活样本中，反馈集中在首页模块过多、缺少直达首次学习的引导。',nodes:['inactive','onboard'],filter:r=>r.blocker==='onboard'},
- {id:'c3',code:'CLAIM 03',title:'先改入口与首学步数，再触发定向回访',body:'缩短兑换码直达路径与首学步骤，覆盖可干预卡点；自然延迟样本不强行打扰。',nodes:['funnel','inactive','redeem','onboard','gate'],filter:r=>['redeem','onboard'].includes(r.blocker)}
+ {id:'c1',code:'判断 01',title:'未激活样本集中卡在兑换码入口',body:'未激活订单关联客服文本后，主要阻塞发生在找到兑换码并完成绑定这一前置步骤。',nodes:['funnel','inactive','redeem'],filter:r=>r.blocker==='redeem'},
+ {id:'c2',code:'判断 02',title:'少量用户绑定后停在首学引导',body:'已完成注册绑定的未激活样本中，反馈集中在首页模块过多、缺少直达首次学习的引导。',nodes:['inactive','onboard'],filter:r=>r.blocker==='onboard'},
+ {id:'c3',code:'判断 03',title:'先改入口与首学步数，再触发定向回访',body:'缩短兑换码直达路径与首学步骤，覆盖可干预卡点；自然延迟样本不强行打扰。',nodes:['funnel','inactive','redeem','onboard','gate'],filter:r=>['redeem','onboard'].includes(r.blocker)}
 ];
 const INV_MEMBER_ACTIONS = [
  {id:'simplify-redeem',label:'简化直播间订单页兑换码直达入口',checked:true},
@@ -107,7 +107,7 @@ const invCampaignModel = () => {
  if(!a)return null;
  const bad=a.bad, version=bad?D.versions.find(v=>v.sku===bad.sku&&v.version===bad.version):null;
  const ref=a.ref, chosen=a.chosen, approved=invApproved();
- const planTitle=chosen?chosen.id+' · '+lot(chosen.id):S.runPlan||'当前筛选范围';
+ const planTitle=chosen?lot(chosen.id):S.runPlan?lot(S.runPlan):'当前筛选范围';
  const delta=a.spend-a.prior;
  const materialMismatch=a.mode==='material'&&!!bad;
  const nodes=[
@@ -115,7 +115,7 @@ const invCampaignModel = () => {
   {id:'plan',x:18,y:150,w:282,h:78,tag:'02A · 计划核查',title:'计划日志 · '+((chosen?.id||S.runPlan)==='P01'?'主要增投组':(chosen?.id||S.runPlan)==='P02'?'正常对照组':name(D.skus,D.plans.find(p=>p.id===(chosen?.id||S.runPlan))?.sku)),meta:'预算、定向与花费变化',kind:'business'},
   {id:'creative',x:400,y:150,w:282,h:78,tag:'02B · 素材核查',title:bad?'素材抽检 · '+(bad.id==='M01'?'进阶音频口播':bad.type.split(' · ')[0]):'抽检口播卖点与落地页',meta:bad?asset(bad.id)+' · 已抽检':'等待素材核查',kind:'business'},
   {id:'budget',x:18,y:294,w:282,h:78,tag:'SOURCE · 投放日志',title:'花费增量 '+(Number.isFinite(delta)?money(delta):'待核算'),meta:a.mainKeys?.length?'已关联投放原始记录':'暂无原始记录',kind:'evidence'},
-  {id:'version',x:400,y:294,w:282,h:78,tag:'SOURCE · 商品中心',title:version?'商品权益版本 · '+bad.version:'商品权益版本对照',meta:version?name(D.skus,bad.sku)+' · '+version.benefit:'当前没有已确认的版本错配',kind:'evidence'},
+  {id:'version',x:400,y:294,w:282,h:78,tag:'SOURCE · 商品中心',title:version?'商品权益版本 · '+edition(bad.sku,bad.version):'商品权益版本对照',meta:version?name(D.skus,bad.sku)+' · '+version.benefit:'当前没有已确认的版本错配',kind:'evidence'},
   {id:'cross',x:200,y:432,w:300,h:78,tag:'04 · 交叉验证',title:materialMismatch?'素材承诺与商品权益交叉验证':'归因完整性与对照核查',meta:ref?'同商品对照 · '+(a.refROI==null?'ROI 待计算':N(a.refROI,2)):'尚无直接对照素材',kind:'diagnosis'},
   {id:'gate',x:200,y:550,w:300,h:70,tag:'05 · WAITPOINT',title:'人工签批 · 处置建议',meta:approved?'已批准并归档':'等待负责人决策',kind:'gate',isGate:true}
  ];
@@ -129,16 +129,16 @@ const invCampaignModel = () => {
   {from:'cross',to:'gate',label:'人工决策'}
  ];
  const claims=[
-  {id:'c1',code:'CLAIM 01',title:'计划花费增量已定位',body:'按同一计划比较基准区间与异常区间，定位本轮主要花费变化及其原始记录。',nodes:['trigger','plan','budget'],evidence:['Q-01','Q-02']},
-  {id:'c2',code:'CLAIM 02',title:materialMismatch?'素材承诺与商品权益版本不一致':'素材权益错配尚未得到确认',body:materialMismatch?'素材口播引用的权益与实际承接版本不一致；商品版本记录可回查。':'当前调查没有确认素材承诺与商品权益存在错配，不把同期变化直接写成原因。',nodes:['creative','version'],evidence:['Q-03','Q-04']},
-  {id:'c3',code:'CLAIM 03',title:materialMismatch?'对照素材完成交叉验证':'当前证据不足以支持单一原因归因',body:materialMismatch?(ref?'对照素材使用相同商品版本但未出现相同权益承诺；该错配成立，但不能解释全部 ROI 变化。':'当前范围未找到直接对照素材，仍需补充证据。'):'保留异常线索，继续核对同类计划、归因回补与成熟样本。',nodes:['trigger','plan','creative','budget','version','cross','gate'],evidence:['Q-05','WP-01']}
+  {id:'c1',code:'判断 01',title:'计划花费增量已定位',body:'按同一计划比较基准区间与异常区间，定位本轮主要花费变化及其原始记录。',nodes:['trigger','plan','budget'],evidence:['Q-01','Q-02']},
+  {id:'c2',code:'判断 02',title:materialMismatch?'素材承诺与商品权益版本不一致':'素材权益错配尚未得到确认',body:materialMismatch?'素材口播引用的权益与实际承接版本不一致；商品版本记录可回查。':'当前调查没有确认素材承诺与商品权益存在错配，不把同期变化直接写成原因。',nodes:['creative','version'],evidence:['Q-03','Q-04']},
+  {id:'c3',code:'判断 03',title:materialMismatch?'对照素材完成交叉验证':'当前证据不足以支持单一原因归因',body:materialMismatch?(ref?'对照素材使用相同商品版本但未出现相同权益承诺；该错配成立，但不能解释全部 ROI 变化。':'当前范围未找到直接对照素材，仍需补充证据。'):'保留异常线索，继续核对同类计划、归因回补与成熟样本。',nodes:['trigger','plan','creative','budget','version','cross','gate'],evidence:['Q-05','WP-01']}
  ];
  const evidence=[
   {id:'Q-01',node:'trigger',claimIds:['c1'],title:'异常触发信号',source:'经营监控',record:'ALERT-ROI-D29-D35',status:'support',detail:'异常区间 '+rangeName(S.start,S.end)+'。当前 ROI '+N(compare()[0].roi,2)+'，前一等长区间 '+N(compare()[1].roi,2)+'；系统据此建立调查档案。'+invArtifactNote('Q-01')},
-  {id:'Q-02',node:'plan',claimIds:['c1'],title:'投放计划结构变更记录',source:'投放平台',record:(a.mainKeys||[]).slice(0,3).join(' / ')||'PLAN-'+(S.runPlan||'UNKNOWN'),status:'support',detail:'计划 '+planTitle+'：基准期花费 '+money(a.prior)+'，异常期花费 '+money(a.spend)+'，变化 '+money(delta)+'。原始样本键 '+(a.mainKeys||[]).join(' / ')+'。'+invArtifactNote('Q-02')},
-  {id:'Q-03',node:'creative',claimIds:['c2'],title:'在投视频素材与口播抽检',source:'素材库',record:bad?.key||'CREATIVE-'+(S.runMaterial||'PENDING'),status:bad?'support':'pending',detail:bad?'素材 '+bad.id+' 的口播承诺为「'+bad.claims+'」，商品 '+bad.sku+'，落地版本 '+bad.version+'。'+invArtifactNote('Q-03'):'当前没有确认的权益错配素材，需继续抽检口播和落地页。'+invArtifactNote('Q-03')},
-  {id:'Q-04',node:'version',claimIds:['c2'],title:'商品权益版本快照',source:'商品中心',record:version?.id||'VERSION-PENDING',status:'pending',detail:version?'版本 '+version.version+' 于第 '+version.day+' 天生效，权益为「'+version.benefit+'」。'+version.note:'当前没有与异常素材匹配的商品版本证据。'},
-  {id:'Q-05',node:'cross',claimIds:['c3'],title:'跨系统归因交叉印证单',source:'证据归因',record:(a.refKeys||[]).slice(0,3).join(' / ')||'CROSS-CHECK-PENDING',status:materialMismatch&&ref?'support':'pending',detail:materialMismatch?(ref?'对照素材 '+ref.id+' 的卖点为「'+ref.claims+'」，商品版本一致。对照 ROI '+(a.refROI==null?'待计算':N(a.refROI,2))+'。该证据支持错配存在，但不代表它解释全部回报变化。':'缺少同版本对照素材，不能完成排除性验证。'):'当前证据尚不足以形成单一原因归因。'+invArtifactNote('Q-05')},
+  {id:'Q-02',node:'plan',claimIds:['c1'],title:'投放计划结构变更记录',source:'投放平台',record:(a.mainKeys||[]).slice(0,3).join(' / ')||'PLAN-'+(S.runPlan||'UNKNOWN'),status:'support',detail:'计划 '+planTitle+'：基准期花费 '+money(a.prior)+'，异常期花费 '+money(a.spend)+'，变化 '+money(delta)+'。已关联 '+(a.mainKeys||[]).length+' 条原始投放记录。'+invArtifactNote('Q-02')},
+  {id:'Q-03',node:'creative',claimIds:['c2'],title:'在投视频素材与口播抽检',source:'素材库',record:bad?.key||'CREATIVE-'+(S.runMaterial||'PENDING'),status:bad?'support':'pending',detail:bad?asset(bad.id)+' 的口播承诺为「'+bad.claims+'」，商品 '+name(D.skus,bad.sku)+'，落地 '+edition(bad.sku,bad.version)+'。'+invArtifactNote('Q-03'):'当前没有确认的权益错配素材，需继续抽检口播和落地页。'+invArtifactNote('Q-03')},
+  {id:'Q-04',node:'version',claimIds:['c2'],title:'商品权益版本快照',source:'商品中心',record:version?.id||'VERSION-PENDING',status:'pending',detail:version?name(D.skus,bad.sku)+' 的权益于第 '+version.day+' 天更新为「'+version.benefit+'」。'+version.note:'当前没有与异常素材匹配的商品版本证据。'},
+  {id:'Q-05',node:'cross',claimIds:['c3'],title:'跨系统归因交叉印证单',source:'证据归因',record:(a.refKeys||[]).slice(0,3).join(' / ')||'CROSS-CHECK-PENDING',status:materialMismatch&&ref?'support':'pending',detail:materialMismatch?(ref?asset(ref.id)+' 的卖点为「'+ref.claims+'」，商品版本一致。对照 ROI '+(a.refROI==null?'待计算':N(a.refROI,2))+'。该证据支持错配存在，但不代表它解释全部回报变化。':'缺少同版本对照素材，不能完成排除性验证。'):'当前证据尚不足以形成单一原因归因。'+invArtifactNote('Q-05')},
   {id:'WP-01',node:'gate',claimIds:['c3'],title:'人工预算与停投审批关口',source:'WAITPOINT',record:S.caseId||'WAITPOINT',status:approved?'support':'pending',detail:'拟处置动作：暂停口径漂移的异常消耗组；留存本次证据链并同步素材复盘清单。所有外部动作均等待人工批准。'}
  ];
  const actions=invCampaignActions();
@@ -149,7 +149,7 @@ const invCampaignModel = () => {
  ];
  const status=S.view==='result'?(S.decision==='approved'?'已签批归档':'已结束，未采取动作'):S.view==='review'?'待人工签批':S.needsFollowup?'待补查':S.progress>=3?'待人工复核':'调查中';
  const phase=S.view==='review'?5:S.view==='result'?5:S.progress>=3?4:S.progress>=2?3:2;
- return {kind:'campaign',caseId:S.caseId||'CAMPAIGN-ROI',title:'投放 ROI 异常调查',subtitle:'消耗与后端转化走势出现背离',scope:'异常期 D'+S.start+'—D'+S.end,status,headerStatus:S.view==='agent'?'调查中':status,phase,approved,nodes,edges,claims,evidence,actions,judgement:materialMismatch?'素材承诺与商品权益口径存在不一致，已通过商品版本和对照素材交叉核验；是否暂停异常消耗组仍由负责人决定。':a.mode==='missing'?'双期投放样本不足，当前无法建立可靠对照。建议补齐同口径数据后再形成处置建议。':'计划与成本变化已经定位，但尚无证据支持单一素材为原因。保留异常线索，继续补查。',exclusions,memberStats:null};
+ return {kind:'campaign',caseId:S.caseId||'CAMPAIGN-ROI',title:'投放 ROI 异常调查',subtitle:'消耗与后端转化走势出现背离',scope:'异常期 · '+rangeName(S.start,S.end),status,headerStatus:S.view==='agent'?'调查中':status,phase,approved,nodes,edges,claims,evidence,actions,judgement:materialMismatch?'素材承诺与商品权益口径存在不一致，已通过商品版本和对照素材交叉核验；是否暂停异常消耗组仍由负责人决定。':a.mode==='missing'?'双期投放样本不足，当前无法建立可靠对照。建议补齐同口径数据后再形成处置建议。':'计划与成本变化已经定位，但尚无证据支持单一素材为原因。保留异常线索，继续补查。',exclusions,memberStats:null};
 };
 const invMemberModel = () => {
  const m=invMemberState(), stats=invMemberStats(), approved=m.approved;
@@ -189,9 +189,9 @@ const invChannelModel = () => {
   {from:'cross',to:'gate',label:'人工决策'}
  ];
  const claims=[
-  {id:'c1',code:'CLAIM 01',title:'四源数据按同一商品与时间窗口核对',body:'小红书、淘宝、京东和企微 CRM 各自保留原始口径，不把内容互动、货架订单和私域触达拼成同一用户链路。',nodes:['trigger','red','tao','jd','crm'],evidence:configs.map(x=>'CH-'+x.id)},
-  {id:'c2',code:'CLAIM 02',title:result.title,body:result.note,nodes:['tao','jd','cross'],evidence:['CH-tao','CH-jd','CH-CROSS']},
-  {id:'c3',code:'CLAIM 03',title:'处置只针对有直接证据的来源',body:'没有同时出现足量样本、明确业务变更和一致结果的来源，只保留异常线索，不输出确定性归因。',nodes:['red','crm','cross','gate'],evidence:['CH-red','CH-crm','CH-CROSS','WP-01']}
+  {id:'c1',code:'判断 01',title:'四源数据按同一商品与时间窗口核对',body:'小红书、淘宝、京东和企微 CRM 各自保留原始口径，不把内容互动、货架订单和私域触达拼成同一用户链路。',nodes:['trigger','red','tao','jd','crm'],evidence:configs.map(x=>'CH-'+x.id)},
+  {id:'c2',code:'判断 02',title:result.title,body:result.note,nodes:['tao','jd','cross'],evidence:['CH-tao','CH-jd','CH-CROSS']},
+  {id:'c3',code:'判断 03',title:'处置只针对有直接证据的来源',body:'没有同时出现足量样本、明确业务变更和一致结果的来源，只保留异常线索，不输出确定性归因。',nodes:['red','crm','cross','gate'],evidence:['CH-red','CH-crm','CH-CROSS','WP-01']}
  ];
  const evidence= result.links.map(l=>{
   const st=xStats(l.id,sc.sku,sc.start,sc.end), events=(result.events||[]).filter(e=>e.source===l.id);
@@ -406,7 +406,7 @@ function invGraphColumn(model,g){
  const selected=model.claims.find(c=>c.id===g.activeClaimId);
  return '<section class="inv-column inv-graph-column"><div class="inv-graph-heading"><div><h2>证据关系图</h2><small>LINEAGE GRAPH · '+model.nodes.length+' NODES / '+model.edges.length+' LINKS</small></div><div class="inv-graph-tools"><button data-action="invShowAll">全部路径</button><button data-action="invClaimOnly">仅看当前结论</button><button data-action="invZoom" data-val="-10" aria-label="缩小">−</button><span>'+Math.max(85,Math.min(120,g.zoom||100))+'%</span><button data-action="invZoom" data-val="10" aria-label="放大">＋</button></div></div>'+
   invGraphMarkup(model,g)+
-  '<div class="inv-graph-caption"><span>'+(g.selectedNodeId?'已选节点 · '+invEsc(g.selectedNodeId):selected?'当前结论 · '+invEsc(selected.code):'点击结论或节点，联动筛选右侧证据')+'</span><div class="inv-legend"><span><i class="is-signal"></i>异常信号</span><span><i class="is-object"></i>业务对象</span><span><i class="is-proof"></i>原始证据</span><span><i class="is-claim"></i>诊断结论</span><span><i class="is-gate"></i>人工决策</span></div></div></section>';
+  '<div class="inv-graph-caption"><span>'+(g.selectedNodeId?'已选节点 · '+invEsc(model.nodes.find(n=>n.id===g.selectedNodeId)?.title||'当前节点'):selected?'当前结论 · '+invEsc(selected.code):'点击结论或节点，联动筛选右侧证据')+'</span><div class="inv-legend"><span><i class="is-signal"></i>异常信号</span><span><i class="is-object"></i>业务对象</span><span><i class="is-proof"></i>原始证据</span><span><i class="is-claim"></i>诊断结论</span><span><i class="is-gate"></i>人工决策</span></div></div></section>';
 }
 function invFooter(model){
  const isReview=S.view==='review'||model.kind==='channel'&&xs().step==='review';

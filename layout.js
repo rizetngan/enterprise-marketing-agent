@@ -67,17 +67,17 @@ function contribution(){
  const r=financialRows('delta'), chosen=S.plan?r.find(p=>p.id===S.plan):null, first=chosen||r[0], net=r.reduce((a,p)=>a+p.delta,0);
  const others=first?net-first.delta:0;
  const title='<div class="contrib-head"><h2>计划花费增量</h2><span class="scope">总增量 <b>'+diff(net,0).replace(/^([+−])/,'$1¥')+'</b></span>'+(first&&net>0&&first.delta>=0?'<span class="scope">'+first.id+' 占 <b>'+N(first.delta/net*100,1)+'%</b></span>':'')+'</div>';
- const ent=(z,rest=false)=>{const vv=rest?others:z.delta, width=Math.max(2,Math.abs(vv)/Math.max(1,Math.abs(first.delta),Math.abs(others))*100);const cls=rest?'other':'lead'; return '<button '+attrs(rest?'showPlans':'gelPlan',rest?'':z.id)+' class="contrib-row" '+(!rest?'aria-pressed="'+(S.plan===z.id)+'"':'')+'><span>'+ (rest?'其他计划':z.id)+'</span><span class="bar-line"><span class="bar '+cls+'" style="width:'+width+'%"></span><span class="bar-text '+cls+'">'+diff(vv,0).replace(/^([+−])/,'$1¥')+'</span></span></button>';};
+ const ent=(z,rest=false)=>{const vv=rest?others:z.delta, width=Math.max(2,Math.abs(vv)/Math.max(1,Math.abs(first.delta),Math.abs(others))*100);const cls=rest?'other':'lead'; return '<button '+attrs(rest?'showPlans':'gelPlan',rest?'':z.id)+' class="contrib-row" '+(!rest?'aria-pressed="'+(S.plan===z.id)+'"':'')+'><span>'+ (rest?'其他计划':lot(z.id))+'</span><span class="bar-line"><span class="bar '+cls+'" style="width:'+width+'%"></span><span class="bar-text '+cls+'">'+diff(vv,0).replace(/^([+−])/,'$1¥')+'</span></span></button>';};
  return title+(first?'<div class="contrib-rows">'+ent(first)+ent(first,true)+'</div>':'<p class="empty">当前范围暂无可比计划。可返回罗盘更改筛选。</p>')+
- (S.showPlans?'<div class="plan-chooser" aria-label="全部计划">'+r.map(p=>b(p.id+' · '+diff(p.delta,0)+' 元','gelPlan',p.id,S.plan===p.id?'mint-pill':'','aria-pressed="'+(S.plan===p.id)+'"')).join('')+'</div>':'');
+ (S.showPlans?'<div class="plan-chooser" aria-label="全部计划">'+r.map(p=>b(lot(p.id)+' · '+diff(p.delta,0)+' 元','gelPlan',p.id,S.plan===p.id?'mint-pill':'','aria-pressed="'+(S.plan===p.id)+'"')).join('')+'</div>':'');
 }
 function picked(ms){
  if(!S.plan)return '';
  if(!ms.length)return '<p class="empty">当前计划在该区间没有可看的素材。</p>';
  const m=ms.find(q=>q.id===S.material);
- if(!m)return '<section class="material-stage"><h3>选择素材查看来源</h3><div class="material-picks">'+ms.map(x=>b(x.id+' · '+x.type,'material',x.id)).join('')+'</div></section>';
- return '<section class="material-stage" id="chosen-material"><h3 class="sr">选中素材</h3><div class="selected-material"><button class="selected-name plain" '+attrs('material','')+' aria-label="取消选择 '+m.id+'"><span class="down-chevron">⌄</span><i></i>'+m.id+' · '+m.claims.replace(/^包含/,'')+'</button>'+b(S.showRaw?'收起原始记录':'查看原始记录','toggleRaw','','textlink','aria-expanded="'+!!S.showRaw+'"')+'</div>'+
- '<div class="source-list"><div><span class="source-icon">'+icon('audio')+'</span><strong>素材承诺</strong><span>· '+m.claims.replace(/^包含/,'')+'</span></div><div><span class="source-icon">'+icon('carton')+'</span><strong>实际落地</strong><span>· 商品 '+m.version+'</span></div></div>'+
+ if(!m)return '<section class="material-stage"><h3>选择素材查看来源</h3><div class="material-picks">'+ms.map(x=>b(asset(x.id),'material',x.id)).join('')+'</div></section>';
+ return '<section class="material-stage" id="chosen-material"><h3 class="sr">选中素材</h3><div class="selected-material"><button class="selected-name plain" '+attrs('material','')+' aria-label="取消选择 '+m.id+'"><span class="down-chevron">⌄</span><i></i>'+asset(m.id)+'</button>'+b(S.showRaw?'收起原始记录':'查看原始记录','toggleRaw','','textlink','aria-expanded="'+!!S.showRaw+'"')+'</div>'+
+ '<div class="source-list"><div><span class="source-icon">'+icon('audio')+'</span><strong>素材承诺</strong><span>· '+m.claims.replace(/^包含/,'')+'</span></div><div><span class="source-icon">'+icon('carton')+'</span><strong>实际落地</strong><span>· 商品权益 '+edition(m.sku,m.version)+'</span></div></div>'+
  (S.showRaw?'<div class="raw-drawer"><h3>'+m.id+' · '+m.sku+' · '+m.version+'</h3><p>'+m.type+' / '+m.claims+'</p>'+m.records.map(x=>'<div><code>'+x.key+'</code><span>'+day(x.day)+' · '+money(x.sp)+' · ROI '+N(ratio(x.gmv,x.sp),2)+'</span></div>').join('')+'</div>':'')+
  '<details class="material-other"><summary>比较同计划其他素材</summary>'+scatter(ms)+materialTable(ms)+'</details></section>';
 }
@@ -92,16 +92,16 @@ function progressStrip(){
  return '<div class="short-progress" aria-label="调查进度">'+labels.map((label,i)=>'<span class="'+((S.progress>=3||S.progress>i+1)?'complete-step':S.progress===i+1?'current-step':'')+'"><i>'+((S.progress>=3||S.progress>i+1)?'✓':i+1)+'</i>'+label+'</span>').join('')+'</div>';
 }
 function agentView(){
- return crumb('Agent 调查')+compactTitle('ROI 异常调查',queryContext(S.runPlan),'<p class="case-metrics">已选择 '+(S.runMaterial||'无法计算')+' <span>·</span> 当前模拟调查</p>')+
+ return crumb('Agent 调查')+compactTitle('ROI 异常调查',queryContext(S.runPlan),'<p class="case-metrics">已选择 '+(S.runMaterial?asset(S.runMaterial):'未选择素材')+' <span>·</span> 当前模拟调查</p>')+
  progressStrip()+'<div class="agent-surface">'+agentPanel()+'</div><div class="action-row">'+mainBack('返回异常下钻','returnEvent')+'</div>';
 }
 function reviewView(){
  if(!S.review||S.progress<4)return agentView();
- const m=S.path==='material', n=S.runMaterial||'无法计算';
+ const m=S.path==='material', n=S.runMaterial?asset(S.runMaterial):'未选择素材';
  return crumb('人工审核')+compactTitle('人工审核',queryContext(S.runPlan),'<p class="case-metrics">核对建议再决定，调查不会自动改变投放。</p>')+
  panel(m?'暂时停用素材 '+n:'记录待补查',m?'只处置该素材，保留其他计划和素材。':'当前证据还不能支撑处置。','<div class="review-content">'+
- '<p><span class="proof-label">处理对象</span> <strong>'+n+'</strong> · '+(S.runPlan||'无法计算')+' · '+scopeName()+'</p>'+
- '<div class="review-evidence"><span class="source-icon">'+icon('check')+'</span><div><b>已核实</b><p>'+(m?'素材 M01 承诺进阶音频；商品 V02 仅含基础练习。':'已核对该范围的现有数据，没有确认单一素材为因。')+'</p></div></div>'+
+ '<p><span class="proof-label">处理对象</span> <strong>'+n+'</strong> · '+(S.runPlan?lot(S.runPlan):'未选择计划')+' · '+scopeName()+'</p>'+
+ '<div class="review-evidence"><span class="source-icon">'+icon('check')+'</span><div><b>已核实</b><p>'+(m?'进阶音频口播仍承诺进阶音频；商品第二版权益仅含基础练习。':'已核对该范围的现有数据，没有确认单一素材为因。')+'</p></div></div>'+
  '<p class="notice">证据缺口：'+(m?'确有权益错配，但不能据此确认 ROI 下跌原因。':'待补充同类计划和归因回补。')+'</p></div>',
  '<span class="scope">仅模拟</span>','review-surface')+
  '<div class="action-row review-actions">'+mainBack('返回调查','returnAgent')+'<div class="buttons">'+b('驳回建议','decide','rejected')+b('要求补查','decide','more')+(m?b('批准模拟处置 '+icon('arrow'),'decide','approved','primary'):'')+'</div></div>';
@@ -109,7 +109,7 @@ function reviewView(){
 function watchView(){
  const a=metrics(S.beforeWatch?.start??29,S.beforeWatch?.end??35), v=metrics(S.start,S.end);
  return crumb('7 天回看')+compactTitle('7 天回看',queryContext(S.runPlan),'<p class="case-metrics">修改后观察同一批指标，区分变化和归因结论。</p>')+
- '<div class="priority-strip watch-strip"><span class="priority-words"><i></i><b>已记录模拟处置</b><span class="prior-detail"> · M01 观察期投放花费为 ¥0</span></span><span class="scope">D36–42 观察期</span></div>'+
+ '<div class="priority-strip watch-strip"><span class="priority-words"><i></i><b>已记录模拟处置</b><span class="prior-detail"> · 进阶音频口播观察期投放花费为 ¥0</span></span><span class="scope">第 36—42 天观察期</span></div>'+
  gelRoiPanel()+panel('处置前后对比','同一筛选范围；观察期末两天归因暂估。','<div class="review-content"><p>ROI <strong>'+N(a.roi,2)+' → '+N(v.roi,2)+'</strong></p><p class="notice">这段观察可用来决定下一步，不能单凭变化确认下跌的原因。</p></div>','','gel-table')+
  '<div class="action-row">'+mainBack()+b('查看调查记录','history','','plain')+'</div>';
 }

@@ -3,7 +3,7 @@
 const ccStatusText={candidate:'待启动',investigating:'调查中',review:'待人工签批',more:'待补查',approved:'已批准',rejected:'已驳回',watch:'观察中',completed:'已归档'};
 const ccStatusRank={review:6,more:5,investigating:4,approved:3,watch:2,candidate:1,rejected:0,completed:0};
 const ccWatchEligible=row=>row?.kind==='campaign-record'&&row.status==='approved'||row?.kind==='channel'&&['approved','watch'].includes(row.status);
-const ccScopeText=s=>s?rangeName(s.start,s.end):'异常期 D29—D35';
+const ccScopeText=s=>s?rangeName(s.start,s.end):'异常期 · 第 29—35 天';
 const ccRunStatus=r=>r?.phase==='review'?'review':r?.phase==='more'||r?.needsFollowup?'more':'investigating';
 const ccChannelStatus=(run,step)=>{const s=step==='watch'?'watch':run?.review||step||run?.phase||'inspect';return ({review:'review',more:'more',approved:'approved',rejected:'rejected',watch:'watch',inspect:'investigating'})[s]||'investigating';};
 const ccDateText=v=>v?new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(v)):'—';
@@ -145,7 +145,7 @@ function ccSpotlight(){
  const nodes=Math.min(model?.nodes?.length||0,5);
  const evidenceLabel=candidate?evidence+' 个待核验记录':evidence+' 条证据';
  return '<section class="cc-spotlight"><div class="cc-card-heading"><div><span class="cc-eyebrow">AGENT INVESTIGATION</span><h2>调查焦点</h2></div><span class="cc-status '+row.status+'">'+ccStatusText[row.status]+'</span></div>'+
-  '<div class="cc-spotlight-title"><div><h3>'+html(row.title)+'</h3><p>'+html(row.source)+' · '+html(ccScopeText(row.scope))+' · '+html(row.sku&&row.sku!=='all'?name(D.skus,row.sku):'全部商品')+'</p></div><span class="cc-case-id">'+html(row.id)+'</span></div>'+
+  '<div class="cc-spotlight-title"><div><h3>'+html(row.title)+'</h3><p>'+html(row.source)+' · '+html(ccScopeText(row.scope))+' · '+html(row.sku&&row.sku!=='all'?name(D.skus,row.sku):'全部商品')+'</p></div></div>'+
   '<p class="cc-judgement">'+html(candidate?row.judgement:model?.judgement||row.judgement)+'</p>'+
   '<div class="cc-graph-wrap">'+ccMiniGraph(model,row)+'</div>'+
   '<div class="cc-spotlight-foot"><span>'+nodes+' 个关键节点 / '+evidenceLabel+'</span>'+(otherCount?'<button class="cc-more-cases" data-action="ccOpenCenter">另有 '+otherCount+' 条案件 →</button>':'')+'<button class="cc-open-case" data-action="ccOpenCase" data-val="'+row.kind+'::'+row.id+'">'+html(row.action||'打开完整调查')+' <span>→</span></button></div></section>';

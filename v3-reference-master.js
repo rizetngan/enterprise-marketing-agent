@@ -22,16 +22,16 @@ const V3M_ICON={
  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 6v16m4-15h8"/>'
 };
 const V3M_RELATIONS={
- 'ads-hub':{status:'经营指标汇总',title:'投放表现 → 经营结果',detail:'ROI 由当前筛选范围内的归因成交额与投放花费计算。它是经营结果指标，不代表单一素材的因果贡献。',source:'D.fact · 当前分析区间'},
- 'product-hub':{status:'经营指标汇总',title:'商品表现 → 经营结果',detail:'商品 SKU、权益版本与归因成交按商品维度汇总。版本变化本身不能直接证明转化变化原因。',source:'D.skus · D.versions · D.fact'},
- 'channel-hub':{status:'待验证关联',title:'渠道来源 → 经营结果',detail:'内容曝光、货架访客与私域触达来自不同平台口径。当前没有统一用户级链路，不能直接拼接为成交归因。',source:'ChannelData · 各平台来源记录'},
- 'inventory-hub':{status:'待验证关联',title:'库存履约 → 经营结果',detail:'库存覆盖与到货时间可以解释供给风险，但需要结合缺货事件与成熟订单继续核验。',source:'D.inventory · D.tx'},
- 'service-hub':{status:'待验证关联',title:'用户服务 → 经营结果',detail:'客服咨询与 CRM 触达是服务信号，尚不能直接等同于订单转化或复购。',source:'D.tickets · ChannelData'},
- 'trade-hub':{status:'已核实关联',title:'交易记录 → 经营结果',detail:'访客、支付订单与成交额来自同一交易样本，支付转化率按支付订单 / 访客计算。',source:'D.tx · 当前分析区间'},
- 'ads-product':{status:'已核实关联',title:'投放计划 → 商品权益',detail:'计划 P01 下的素材 M01 对应 SKU-042。素材仍承诺进阶音频，而 D29 起的商品版本 V02 仅列基础练习。',source:'D.plans · D.materials · D.versions'},
- 'product-trade':{status:'已核实关联',title:'商品 SKU → 支付记录',detail:'交易记录按 SKU 归集，可以核对同一商品在所选区间内的访客、支付与成交额。',source:'D.tx · D.skus'},
- 'channel-service':{status:'待验证关联',title:'渠道触达 → 用户服务',detail:'企微 CRM 触达记录与客服咨询记录保留各自来源，尚未建立逐用户的直接关联。',source:'ChannelData · D.tickets'},
- 'ads-channel':{status:'待验证关联',title:'投放计划 → 渠道来源',detail:'广告计划和渠道来源样本的统计口径不同，需要通过平台活动、素材投放日志与来源记录进一步核验。',source:'D.fact · ChannelData'}
+ 'ads-hub':{status:'经营指标汇总',title:'投放表现 → 经营结果',detail:'ROI 由当前筛选范围内的归因成交额与投放花费计算。它是经营结果指标，不代表单一素材的因果贡献。',source:'经营数据 · 当前分析区间'},
+ 'product-hub':{status:'经营指标汇总',title:'商品表现 → 经营结果',detail:'商品 SKU、权益版本与归因成交按商品维度汇总。版本变化本身不能直接证明转化变化原因。',source:'商品目录 · 权益版本记录 · 经营数据'},
+ 'channel-hub':{status:'待验证关联',title:'渠道来源 → 经营结果',detail:'内容曝光、货架访客与私域触达来自不同平台口径。当前没有统一用户级链路，不能直接拼接为成交归因。',source:'多平台来源数据'},
+ 'inventory-hub':{status:'待验证关联',title:'库存履约 → 经营结果',detail:'库存覆盖与到货时间可以解释供给风险，但需要结合缺货事件与成熟订单继续核验。',source:'库存快照 · 交易记录'},
+ 'service-hub':{status:'待验证关联',title:'用户服务 → 经营结果',detail:'客服咨询与 CRM 触达是服务信号，尚不能直接等同于订单转化或复购。',source:'客服记录 · 企微 CRM 触达记录'},
+ 'trade-hub':{status:'已核实关联',title:'交易记录 → 经营结果',detail:'访客、支付订单与成交额来自同一交易样本，支付转化率按支付订单 / 访客计算。',source:'交易记录 · 当前分析区间'},
+ 'ads-product':{status:'已核实关联',title:'投放计划 → 商品权益',detail:'主要增投组下的进阶音频口播对应英语同步训练套装。素材仍承诺进阶音频，而第 29 天起的商品权益仅列基础练习。',source:'投放计划 · 素材库 · 商品权益记录'},
+ 'product-trade':{status:'已核实关联',title:'商品 SKU → 支付记录',detail:'交易记录按 SKU 归集，可以核对同一商品在所选区间内的访客、支付与成交额。',source:'交易记录 · 商品目录'},
+ 'channel-service':{status:'待验证关联',title:'渠道触达 → 用户服务',detail:'企微 CRM 触达记录与客服咨询记录保留各自来源，尚未建立逐用户的直接关联。',source:'企微 CRM 触达记录 · 客服记录'},
+ 'ads-channel':{status:'待验证关联',title:'投放计划 → 渠道来源',detail:'广告计划和渠道来源样本的统计口径不同，需要通过平台活动、素材投放日志与来源记录进一步核验。',source:'投放日志 · 渠道来源数据'}
 };
 const V3M_EDGE_RELATIONS=['ads-hub','product-hub','channel-hub','inventory-hub','service-hub','trade-hub','ads-product','product-trade','channel-service','ads-channel'];
 function v3MHasApprovedReview(){
@@ -65,15 +65,17 @@ function v3MKpis(){
  }).join('')+'</section>';
 }
 function v3MHeader(){
- const rangeOpen=!!S.v3RangeOpen,opts=[['1:28','D01 — D28','基准期'],['29:35','D29 — D35','异常期'],['1:35','D01 — D35','完整历史'],['36:42','D36 — D42','处置观察']];
- const approved=v3MHasApprovedReview(),currentRange=opts.find(x=>x[0]===S.start+':'+S.end),rangeLabel=currentRange?currentRange[1]+'（'+currentRange[2]+'）':'D'+String(S.start).padStart(2,'0')+' — D'+String(S.end).padStart(2,'0');
+ const rangeOpen=!!S.v3RangeOpen,opts=[['1:28','第 1—28 天','基准期'],['29:35','第 29—35 天','异常期'],['1:35','第 1—35 天','完整历史'],['36:42','第 36—42 天','处置观察']];
+ const approved=v3MHasApprovedReview(),currentRange=opts.find(x=>x[0]===S.start+':'+S.end),rangeLabel=currentRange?currentRange[1]+'（'+currentRange[2]+'）':'第 '+S.start+'—'+S.end+' 天';
  return '<header class="v3m-header"><div class="v3m-heading"><h1>经营指挥台</h1><span class="v3m-english">BUSINESS COMMAND CENTER</span><i></i><span class="v3m-brandline">企业营销 Agent</span><span class="v3m-context">经营全景 · 异常洞察 · 调查处置 · 决策闭环</span></div><div class="v3m-header-tools"><div class="v3m-range-wrap"><button class="v3m-range-button" data-action="v3MasterRangeMenu" aria-expanded="'+rangeOpen+'">'+v3MIcon('calendar',17)+'<span>'+rangeLabel+'</span><b>⌄</b></button>'+(rangeOpen?'<div class="v3m-range-menu" role="menu">'+opts.map(([val,label,sub])=>'<button role="menuitem" data-action="v3MasterRange" data-val="'+val+'" '+(val==='36:42'&&!approved?'disabled':'')+'><span><b>'+label+'</b><small>'+sub+'</small></span><i>'+(S.start+':'+S.end===val?'✓':'')+'</i></button>').join('')+'</div>':'')+'</div>'+v3MArchitecture()+'</div></header>';
 }
 function v3MArchitecture(){return '<img class="v3m-architecture" src="preview/v3-tuscan-header.webp" alt="" aria-hidden="true">';}
+function v3MVersionLabel(value){const n=Number(String(value||'').replace(/^V/i,''));return Number.isFinite(n)&&n>0?'第 '+n+' 版':'未记录';}
+function v3MDayLabel(value){return '第 '+Number(value)+' 天';}
 function v3MDimensionSummary(id){
  const c=metrics(S.start,S.end),p=metrics(...bounds());
  if(id==='ads')return {meta:D.plans.length+' 个计划 · '+D.materials.length+' 个素材',badge:'3 异常',state:'alert'};
- if(id==='product')return {meta:D.skus.length+' 个 SKU · '+D.versions.length+' 个版本',badge:'1 异常',state:'alert'};
+ if(id==='product')return {meta:D.skus.length+' 个商品 · '+D.versions.length+' 条权益版本',badge:'1 异常',state:'alert'};
  if(id==='channel')return {meta:ChannelData.configs.length+' 个渠道 · 42 天样本',badge:'4 来源',state:'normal'};
  if(id==='trade')return {meta:N(c.uv)+' 访客 · '+N(c.paid)+' 支付',badge:pct(change(c.cvr,p.cvr)),state:'alert'};
  if(id==='inventory')return {meta:D.skus.length+' 个商品 · 库存天数',badge:'1 异常',state:'alert'};
@@ -178,31 +180,31 @@ function v3MDimensionInfo(){
   facts=[['投放计划',D.plans.length+' 个'],['投放素材',D.materials.length+' 个'],['分析区间',rangeName(S.start,S.end)],['异常线索',q.badge]];
   insight='计划、素材与商品权益需要在同一 SKU 和时间窗下核对。ROI 是经营结果指标，不能单独证明某条素材的因果贡献。';
   relations=[{label:'主要增投组',key:'ads|plan|P01',kind:'投放计划'},{label:'进阶音频口播',key:'ads|material|M01',kind:'投放素材'},{label:name(D.skus,'SKU-042'),key:'product|sku|SKU-042',kind:'商品对象'}];
-  evidence=rows.slice(0,3).map(x=>({id:x.key,title:x.id+' · '+money(x.sp),source:'投放日志',detail:'D'+x.day+' · '+x.version+' · 归因成交 '+money(x.gmv)}));
+  evidence=rows.slice(0,3).map(x=>({id:x.key,title:asset(x.id)+' · '+money(x.sp),source:'投放日志',detail:v3MDayLabel(x.day)+' · '+v3MVersionLabel(x.version)+' · 归因成交 '+money(x.gmv)}));
   action='查看投放分析';target='roi';
  }else if(id==='product'){
   const versions=D.versions.slice().sort((a,b)=>b.day-a.day),sku=D.skus[0]?.[0]||'SKU-042';
   metricsList=[['商品 SKU',D.skus.length+' 个'],['权益版本',D.versions.length+' 条'],['支付订单',N(c.paid)]];
-  facts=[['商品范围',S.sku==='all'?'全部商品':S.sku],['最新版本',versions[0]?.version||'未记录'],['归因成交',money(c.gmv)],['分析区间',rangeName(S.start,S.end)]];
+  facts=[['商品范围',S.sku==='all'?'全部商品':name(D.skus,S.sku)],['最新版本',v3MVersionLabel(versions[0]?.version)],['归因成交',money(c.gmv)],['分析区间',rangeName(S.start,S.end)]];
   insight='商品事实、权益版本和素材承诺需要按 SKU 对齐。版本变化是核验线索，不能直接视为转化变化的唯一原因。';
   relations=[{label:name(D.skus,'SKU-042'),key:'product|sku|SKU-042',kind:'商品对象'},{label:name(D.skus,'SKU-209'),key:'product|sku|SKU-209',kind:'商品对象'},{label:'进阶音频口播',key:'ads|material|M01',kind:'投放素材'}];
-  evidence=versions.slice(0,3).map(x=>({id:x.id,title:x.sku+' · '+x.version+' 商品权益版本',source:'商品版本',detail:x.note}));
+  evidence=versions.slice(0,3).map(x=>({id:x.id,title:name(D.skus,x.sku)+' · '+v3MVersionLabel(x.version)+' 商品权益版本',source:'商品版本',detail:x.note}));
   action='查看商品分析';target='product';
  }else if(id==='channel'){
   const rows=ChannelData.rows.filter(x=>x.day>=S.start&&x.day<=S.end),crm=rows.filter(x=>x.source==='crm');
   metricsList=[['渠道来源',ChannelData.configs.length+' 个'],['样本记录',rows.length+' 条'],['CRM 触达',N(sum(crm,'sent'))]];
-  facts=[['当前渠道',S.c==='all'?'全部渠道':name(D.chans,S.c)],['商品范围',S.sku==='all'?'全部 SKU':S.sku],['分析区间',rangeName(S.start,S.end)],['统计口径','平台独立统计']];
+  facts=[['当前渠道',S.c==='all'?'全部渠道':name(D.chans,S.c)],['商品范围',S.sku==='all'?'全部商品':name(D.skus,S.sku)],['分析区间',rangeName(S.start,S.end)],['统计口径','平台独立统计']];
   insight='内容曝光、货架访客与企微 CRM 触达来自不同平台口径。当前数据不具备统一用户级关联键，因此只做分源对照，不拼接成交归因。';
   relations=[{label:'小红书',key:'channel|source|red',kind:'内容渠道'},{label:'淘宝',key:'channel|source|tao',kind:'货架渠道'},{label:'京东',key:'channel|source|jd',kind:'货架渠道'},{label:'企微 / CRM',key:'channel|source|crm',kind:'私域渠道'}];
-  evidence=rows.slice(0,4).map(x=>({id:x.key,title:x.source+' · D'+x.day+' · '+x.sku,source:'渠道样本',detail:'触达 '+N(x.sent||x.reach||x.visitors)+' · 服务咨询 '+N(x.service)+' · 活动内首购 '+N(x.paid)}));
+  evidence=rows.slice(0,4).map(x=>({id:x.key,title:x.source+' · '+v3MDayLabel(x.day)+' · '+name(D.skus,x.sku),source:'渠道样本',detail:'触达 '+N(x.sent||x.reach||x.visitors)+' · 服务咨询 '+N(x.service)+' · 活动内首购 '+N(x.paid)}));
   action='查看渠道分析';target='channels';
  }else if(id==='trade'){
   const rows=tx(S.start,S.end),paid=sum(rows,'paid'),uv=sum(rows,'uv'),carts=sum(rows,'carts');
-  metricsList=[['访客',N(uv)],['支付订单',N(paid)],['支付转化率',uv?pct(paid/uv):'—']];
+  metricsList=[['访客',N(uv)],['支付订单',N(paid)],['支付转化率',uv?pct(paid/uv):'暂无数据']];
   facts=[['加购',N(carts)],['前期转化',pct(pre.cvr)],['当前区间',rangeName(S.start,S.end)],['渠道范围',S.c==='all'?'全部渠道':name(D.chans,S.c)]];
   insight='支付转化变化需要结合访客结构、商品权益、渠道活动和服务咨询分别核对，不能把同期变化直接解释为单一原因。';
   relations=[{label:name(D.skus,'SKU-042'),key:'product|sku|SKU-042',kind:'商品对象'},{label:'渠道来源',key:'channel|source|tao',kind:'渠道对象'},{label:'主要增投组',key:'ads|plan|P01',kind:'投放计划'}];
-  evidence=rows.slice(0,4).map(x=>({id:x.key,title:x.sku+' · D'+x.day+' 交易记录',source:'交易记录',detail:'访客 '+N(x.uv)+' · 支付 '+N(x.paid)+' · 成交 '+money(x.gmv)}));
+  evidence=rows.slice(0,4).map(x=>({id:x.key,title:name(D.skus,x.sku)+' · '+v3MDayLabel(x.day)+' 交易记录',source:'交易记录',detail:'访客 '+N(x.uv)+' · 支付 '+N(x.paid)+' · 成交 '+money(x.gmv)}));
   action='查看支付转化';target='cvr';
  }else if(id==='inventory'){
   const rows=D.inventory.filter(x=>x.day===S.end),cover=rows.length?rows.reduce((a,x)=>a+ratio(x.units,x.rate),0)/rows.length:0;
@@ -210,15 +212,15 @@ function v3MDimensionInfo(){
   facts=[['观察日期','D'+S.end],['预计到货',rows.length?N(rows.filter(x=>x.eta<=S.end+7).length)+' 个 SKU':'无记录'],['分析区间',rangeName(S.start,S.end)],['风险线索',q.badge]];
   insight='库存覆盖天数需要与预计到货和支付节奏一起判断。不同 SKU 的库存风险应分别核验，不用总库存掩盖单品缺货。';
   relations=rows.slice(0,3).map(x=>({label:name(D.skus,x.sku),key:'inventory|'+x.sku,kind:'库存对象'}));
-  evidence=rows.slice(0,4).map(x=>({id:x.key,title:x.sku+' · 库存快照',source:'库存系统',detail:'可售 '+N(x.units)+' · 日均销量 '+N(x.rate)+' · 预计到货 D'+x.eta}));
+  evidence=rows.slice(0,4).map(x=>({id:x.key,title:name(D.skus,x.sku)+' · 库存快照',source:'库存系统',detail:'可售 '+N(x.units)+' · 日均销量 '+N(x.rate)+' · 预计到货 '+v3MDayLabel(x.eta)}));
   action='打开库存风险';target='stock';
  }else{
   const tickets=D.tickets.filter(t=>t.day>=S.start&&t.day<=S.end&&(S.sku==='all'||t.sku===S.sku)),crm=ChannelData.rows.filter(x=>x.source==='crm'&&x.day>=S.start&&x.day<=S.end&&(S.sku==='all'||x.sku===S.sku));
   metricsList=[['客服咨询量',N(sum(tickets,'count'))],['客服记录',tickets.length+' 条'],['CRM 触达',N(sum(crm,'sent'))]];
-  facts=[['咨询类型',tickets[0]?.kind||'暂无记录'],['CRM 服务咨询',N(sum(crm,'service'))],['商品范围',S.sku==='all'?'全部 SKU':S.sku],['分析区间',rangeName(S.start,S.end)]];
+  facts=[['咨询类型',tickets[0]?.kind||'暂无记录'],['CRM 服务咨询',N(sum(crm,'service'))],['商品范围',S.sku==='all'?'全部商品':name(D.skus,S.sku)],['分析区间',rangeName(S.start,S.end)]];
   insight='客服咨询与 CRM 触达分别来自客服记录和企微 CRM。两类数据可以对照日期与商品，但没有用户级关联键，不拼接成同一条转化路径。';
   relations=[{label:name(D.skus,'SKU-209'),key:'product|sku|SKU-209',kind:'商品对象'},{label:'企微 / CRM',key:'channel|source|crm',kind:'私域渠道'}];
-  evidence=[...tickets.slice(0,2).map(x=>({id:x.key,title:x.kind+' · D'+x.day,source:'客服记录',detail:N(x.count)+' 次咨询'})),...crm.slice(0,2).map(x=>({id:x.key,title:'企微 CRM · D'+x.day+' · '+x.sku,source:'CRM 记录',detail:'触达 '+N(x.sent)+' · 服务咨询 '+N(x.service)}))];
+  evidence=[...tickets.slice(0,2).map(x=>({id:x.key,title:x.kind+' · '+v3MDayLabel(x.day),source:'客服记录',detail:N(x.count)+' 次咨询'})),...crm.slice(0,2).map(x=>({id:x.key,title:'企微 CRM · '+v3MDayLabel(x.day)+' · '+name(D.skus,x.sku),source:'CRM 记录',detail:'触达 '+N(x.sent)+' · 服务咨询 '+N(x.service)}))];
   action='查看用户服务';target='service';
  }
  return {key:'dimension|'+id,group:id,type:'dimension',id:'DIM-'+id,title:d.name,subtitle:q.meta,status:q.state==='alert'?'需要关注':'运行正常',metrics:metricsList,facts,insight,relations,evidence,action,target};
@@ -231,32 +233,32 @@ function v3MObjectInfo(){
  if(group==='product'||type==='sku'){
   const sku=id||'SKU-042',title=name(D.skus,sku),tr=tx(S.start,S.end).filter(x=>x.sku===sku),ad=ads(S.start,S.end).filter(x=>x.sku===sku),paid=sum(tr,'paid'),uv=sum(tr,'uv'),version=D.versions.filter(x=>x.sku===sku&&x.day<=S.end).sort((a,b)=>a.day-b.day).at(-1),stock=D.inventory.find(x=>x.sku===sku&&x.day===S.end);
   const plans=[...new Set(D.plans.filter(p=>p.sku===sku).map(p=>p.id))],mats=D.materials.filter(m=>m.sku===sku);
-  const insight=sku==='SKU-042'?'D29 起，商品权益由「进阶音频 + 基础练习」调整为「基础练习」。进阶音频口播仍承诺该权益，权益口径不一致已核实；对 ROI 的实际影响仍需结合对照素材判断。':sku==='SKU-209'?'SKU-209 保留随书音频权益，但新版详情首屏缺少领取说明。同期客服咨询增加，仍需与成熟订单和履约记录交叉核对。':'当前商品记录可按 SKU、计划、渠道和库存快照关联查看。';
-  return {key,group,type,id,title,subtitle:'商品权益与经营记录',status:version?'版本 '+version.version:'商品对象',metrics:[['成交额',money(sum(tr,'gmv'))],['支付转化率',uv?N(paid/uv*100,2)+'%':'—'],['库存天数',stock?N(ratio(stock.units,stock.rate),1)+' 天':'—']],facts:[['当前版本',version?.version||'无版本记录'],['广告花费',money(sum(ad,'sp'))],['支付订单',N(paid)],['关联计划',plans.map(p=>p==='P01'?'主要增投组':p==='P02'?'正常对照组':lot(p)).join(' / ')||'无关联计划']],insight,relations:[...plans.map(p=>({label:'计划 '+p,key:'ads|plan|'+p,kind:'投放计划'})),...mats.slice(0,3).map(m=>({label:'素材 '+m.id,key:'ads|material|'+m.id,kind:'关联素材'})),{label:'库存快照 '+sku,key:'inventory|'+sku,kind:'库存对象'}],evidence:[...(version?[{id:version.id,title:sku+' · '+version.version+' 商品权益版本',source:'商品中心',detail:version.note}]:[]),...(mats.slice(0,2).map(m=>({id:m.id,title:m.id+' · '+m.claims,source:'素材库',detail:m.type+' / '+m.p})))],action:'发起调查',target:'investigate'};
+  const insight=sku==='SKU-042'?'第 29 天起，商品权益由「进阶音频 + 基础练习」调整为「基础练习」。进阶音频口播仍承诺该权益，权益口径不一致已核实；对 ROI 的实际影响仍需结合对照素材判断。':sku==='SKU-209'?name(D.skus,'SKU-209')+' 保留随书音频权益，但新版详情首屏缺少领取说明。同期客服咨询增加，仍需与成熟订单和履约记录交叉核对。':'当前商品记录可按商品、计划、渠道和库存快照关联查看。';
+  return {key,group,type,id,title,subtitle:'商品权益与经营记录',status:version?v3MVersionLabel(version.version):'商品对象',metrics:[['成交额',money(sum(tr,'gmv'))],['支付转化率',uv?N(paid/uv*100,2)+'%':'暂无数据'],['库存天数',stock?N(ratio(stock.units,stock.rate),1)+' 天':'暂无记录']],facts:[['当前版本',v3MVersionLabel(version?.version)],['广告花费',money(sum(ad,'sp'))],['支付订单',N(paid)],['关联计划',plans.map(p=>planShort(p)).join(' / ')||'无关联计划']],insight,relations:[...plans.map(p=>({label:planShort(p),key:'ads|plan|'+p,kind:'投放计划'})),...mats.slice(0,3).map(m=>({label:asset(m.id),key:'ads|material|'+m.id,kind:'关联素材'})),{label:'库存快照',key:'inventory|'+sku,kind:'库存对象'}],evidence:[...(version?[{id:version.id,title:name(D.skus,sku)+' · '+v3MVersionLabel(version.version)+' 权益记录',source:'商品中心',detail:version.note}]:[]),...(mats.slice(0,2).map(m=>({id:m.id,title:asset(m.id),source:'素材库',detail:m.type+' / '+planShort(m.p)})))],action:'发起调查',target:'investigate'};
  }
  if(group==='ads'||type==='plan'||type==='material'){
   const kind=type||'plan',item=kind==='material'?D.materials.find(x=>x.id===id):D.plans.find(x=>x.id===id),plan=kind==='material'?item?.p:item?.id,sku=item?.sku,rows=ads(S.start,S.end).filter(x=>kind==='material'?x.id===id:x.p===plan),sp=sum(rows,'sp'),gmv=sum(rows,'gmv');
-  return {key,group,type:kind,id,title:kind==='material'?(item?.claims||'素材记录'):(item?lot(item.id):'计划记录'),subtitle:kind==='material'?'投放素材 · '+(item?.type||'素材记录'):'投放计划 · '+(item?lot(item.id):'计划记录'),status:'数据对象',metrics:[['投放花费',money(sp)],['归因成交',money(gmv)],['ROI',N(ratio(gmv,sp),2)]],facts:[['关联商品',sku||'—'],['计划',plan||'—'],['素材数量',D.materials.filter(m=>m.p===plan).length+' 条'],['样本范围',rangeName(S.start,S.end)]],insight:kind==='material'?'素材承诺与落地商品版本需要逐条核对；同期指标变化不直接等同于单条素材的因果贡献。':'计划花费增量可以定位到原始计划与素材记录，后续调查应保持相同统计口径。',relations:[{label:'商品 '+(sku||'—'),key:'product|sku|'+(sku||'SKU-042'),kind:'商品对象'},...D.materials.filter(m=>m.p===plan).slice(0,3).map(m=>({label:'素材 '+m.id,key:'ads|material|'+m.id,kind:'素材对象'}))],evidence:rows.slice(0,2).map(x=>({id:x.key,title:x.id+' · '+money(x.sp),source:'投放日志',detail:'第 '+x.day+' 天 · '+x.version+' · '+money(x.gmv)+' 归因成交'})),action:'打开投放分析',target:'roi',plan,material:kind==='material'?id:null,sku};
+  return {key,group,type:kind,id,title:kind==='material'?(item?.claims||'素材记录'):(item?lot(item.id):'计划记录'),subtitle:kind==='material'?'投放素材 · '+(item?.type||'素材记录'):'投放计划 · '+(item?lot(item.id):'计划记录'),status:'数据对象',metrics:[['投放花费',money(sp)],['归因成交',money(gmv)],['ROI',N(ratio(gmv,sp),2)]],facts:[['关联商品',sku?name(D.skus,sku):'未关联商品'],['计划',plan?lot(plan):'未关联计划'],['素材数量',D.materials.filter(m=>m.p===plan).length+' 条'],['样本范围',rangeName(S.start,S.end)]],insight:kind==='material'?'素材承诺与落地商品版本需要逐条核对；同期指标变化不直接等同于单条素材的因果贡献。':'计划花费增量可以定位到原始计划与素材记录，后续调查应保持相同统计口径。',relations:[{label:sku?name(D.skus,sku):'关联商品',key:'product|sku|'+(sku||'SKU-042'),kind:'商品对象'},...D.materials.filter(m=>m.p===plan).slice(0,3).map(m=>({label:asset(m.id),key:'ads|material|'+m.id,kind:'素材对象'}))],evidence:rows.slice(0,2).map(x=>({id:x.key,title:asset(x.id)+' · '+money(x.sp),source:'投放日志',detail:'第 '+x.day+' 天 · '+v3MVersionLabel(x.version)+' · '+money(x.gmv)+' 归因成交'})),action:'打开投放分析',target:'roi',plan,material:kind==='material'?id:null,sku};
  }
  if(group==='channel'||type==='source'){
   const source=id||'red',cfg=ChannelData.configs.find(x=>x.id===source),rows=ChannelData.rows.filter(x=>x.source===source&&x.day>=S.start&&x.day<=S.end&&(S.sku==='all'||x.sku===S.sku)),field=source==='red'?'reach':source==='crm'?'sent':'visitors',val=sum(rows,field);
-  return {key,group,type:'source',id:source,title:cfg?.name||source,subtitle:cfg?.label||'渠道来源',status:'独立来源口径',metrics:[[source==='red'?'内容曝光':source==='crm'?'触达次数':'访客',N(val)],['记录天数',rows.length+' 条'],['样本商品',new Set(rows.map(x=>x.sku)).size+' 个']],facts:[['来源类型',cfg?.kind||'—'],['数据区间',rangeName(S.start,S.end)],['记录数量',rows.length+' 条'],['关联商品',S.sku==='all'?'全部 SKU':S.sku]],insight:'各渠道保持自己的数据口径。内容曝光、货架支付和私域触达之间不直接拼接用户或推断订单归因。',relations:[{label:'交易转化',key:'trade|paid',kind:'交易对象'},{label:'商品 SKU',key:'product|sku|SKU-042',kind:'商品对象'}],evidence:rows.slice(0,3).map(x=>({id:x.key,title:cfg.name+' · 第 '+x.day+' 天',source:cfg.name,detail:field+'：'+N(x[field])})),action:'打开渠道分析',target:'channels',source};
+  return {key,group,type:'source',id:source,title:cfg?.name||source,subtitle:cfg?.label||'渠道来源',status:'独立来源口径',metrics:[[source==='red'?'内容曝光':source==='crm'?'触达次数':'访客',N(val)],['记录天数',rows.length+' 条'],['样本商品',new Set(rows.map(x=>x.sku)).size+' 个']],facts:[['来源类型',cfg?.kind||'暂无记录'],['数据区间',rangeName(S.start,S.end)],['记录数量',rows.length+' 条'],['关联商品',S.sku==='all'?'全部商品':name(D.skus,S.sku)]],insight:'各渠道保持自己的数据口径。内容曝光、货架支付和私域触达之间不直接拼接用户或推断订单归因。',relations:[{label:'交易转化',key:'trade|paid',kind:'交易对象'},{label:name(D.skus,'SKU-042'),key:'product|sku|SKU-042',kind:'商品对象'}],evidence:rows.slice(0,3).map(x=>({id:x.key,title:cfg.name+' · 第 '+x.day+' 天',source:cfg.name,detail:field+'：'+N(x[field])})),action:'打开渠道分析',target:'channels',source};
  }
  if(group==='inventory'||type==='inventory'){
   const sku=id||'SKU-118',row=D.inventory.find(x=>x.sku===sku&&x.day===S.end)||D.inventory.find(x=>x.sku===sku),cover=row?ratio(row.units,row.rate):NaN;
-  return {key,group,type:'inventory',id:sku,title:name(D.skus,sku),subtitle:'库存履约',status:cover<6?'异常关注':'库存快照',metrics:[['可售库存',row?N(row.units)+' 件':'—'],['日均销量',row?N(row.rate)+' 件':'—'],['可售天数',Number.isFinite(cover)?N(cover,1)+' 天':'—']],facts:[['预计到货','第 '+(row?.eta??'—')+' 天'],['补货数量',row?N(row.qty)+' 件':'—'],['观察日期','D'+S.end],['库存缺口',row?N(Math.max(0,row.eta-S.end-cover),1)+' 天':'—']],insight:'库存覆盖天数由可售量与近 7 日日均销量计算。到货时间与覆盖天数应放在同一时间轴比较。',relations:[{label:'商品 '+sku,key:'product|sku|'+sku,kind:'商品对象'},{label:'交易支付',key:'trade|paid',kind:'交易对象'}],evidence:row?[{id:row.key,title:sku+' · 库存快照',source:'库存系统',detail:'可售 '+N(row.units)+' 件，日均销量 '+N(row.rate)+' 件，预计第 '+row.eta+' 天到货。'}]:[],action:'打开库存风险',target:'stock',sku};
+  return {key,group,type:'inventory',id:sku,title:name(D.skus,sku),subtitle:'库存履约',status:cover<6?'异常关注':'库存快照',metrics:[['可售库存',row?N(row.units)+' 件':'暂无记录'],['日均销量',row?N(row.rate)+' 件':'暂无记录'],['可售天数',Number.isFinite(cover)?N(cover,1)+' 天':'暂无记录']],facts:[['预计到货',row?v3MDayLabel(row.eta):'暂无记录'],['补货数量',row?N(row.qty)+' 件':'暂无记录'],['观察日期',v3MDayLabel(S.end)],['库存缺口',row?N(Math.max(0,row.eta-S.end-cover),1)+' 天':'暂无记录']],insight:'库存覆盖天数由可售量与近 7 日日均销量计算。到货时间与覆盖天数应放在同一时间轴比较。',relations:[{label:name(D.skus,sku),key:'product|sku|'+sku,kind:'商品对象'},{label:'交易支付',key:'trade|paid',kind:'交易对象'}],evidence:row?[{id:row.key,title:name(D.skus,sku)+' · 库存快照',source:'库存系统',detail:'可售 '+N(row.units)+' 件，日均销量 '+N(row.rate)+' 件，预计第 '+row.eta+' 天到货。'}]:[],action:'打开库存风险',target:'stock',sku};
  }
  if(group==='trade'||type==='trade'){
   const rows=tx(S.start,S.end),paid=sum(rows,'paid'),uv=sum(rows,'uv');
-  return {key,group,type:'trade',id:id||'paid',title:({visitors:'访客',carts:'加购',paid:'支付'})[id]||'交易转化',subtitle:'访客 · 加购 · 支付',status:'交易指标',metrics:[['访客',N(uv)],['支付',N(paid)],['支付转化率',uv?N(paid/uv*100,2)+'%':'—']],facts:[['区间',rangeName(S.start,S.end)],['渠道范围',S.c==='all'?'全部渠道':name(D.chans,S.c)],['商品范围',S.sku==='all'?'全部商品':name(D.skus,S.sku)],['前期变化',pct(change(c.cvr,pre.cvr))]],insight:'支付转化变化需要与访客结构、商品版本、平台活动和服务咨询共同判断。',relations:[{label:name(D.skus,'SKU-042'),key:'product|sku|SKU-042',kind:'商品对象'},{label:'渠道来源',key:'channel|source|tao',kind:'渠道对象'}],evidence:rows.slice(0,3).map(x=>({id:x.key,title:x.sku+' · '+name(D.chans,x.c),source:'交易记录',detail:'访客 '+N(x.uv)+'，支付 '+N(x.paid)+'，成交 '+money(x.gmv)})),action:'打开支付转化',target:'cvr'};
+  return {key,group,type:'trade',id:id||'paid',title:({visitors:'访客',carts:'加购',paid:'支付'})[id]||'交易转化',subtitle:'访客 · 加购 · 支付',status:'交易指标',metrics:[['访客',N(uv)],['支付',N(paid)],['支付转化率',uv?N(paid/uv*100,2)+'%':'暂无数据']],facts:[['区间',rangeName(S.start,S.end)],['渠道范围',S.c==='all'?'全部渠道':name(D.chans,S.c)],['商品范围',S.sku==='all'?'全部商品':name(D.skus,S.sku)],['前期变化',pct(change(c.cvr,pre.cvr))]],insight:'支付转化变化需要与访客结构、商品版本、平台活动和服务咨询共同判断。',relations:[{label:name(D.skus,'SKU-042'),key:'product|sku|SKU-042',kind:'商品对象'},{label:'渠道来源',key:'channel|source|tao',kind:'渠道对象'}],evidence:rows.slice(0,3).map(x=>({id:x.key,title:name(D.skus,x.sku)+' · '+name(D.chans,x.c),source:'交易记录',detail:'访客 '+N(x.uv)+'，支付 '+N(x.paid)+'，成交 '+money(x.gmv)})),action:'打开支付转化',target:'cvr'};
  }
  const sku='SKU-209',tickets=D.tickets.filter(t=>t.day>=S.start&&t.day<=S.end),count=sum(tickets,'count');
- return {key,group:'service',type:'service',id:'tickets',title:'用户服务',subtitle:'咨询反馈 · CRM 触达',status:'服务信号',metrics:[['咨询次数',N(count)],['咨询记录',tickets.length+' 天'],['CRM 触达',N(ChannelData.rows.filter(x=>x.source==='crm'&&x.day>=S.start&&x.day<=S.end).reduce((a,x)=>a+x.sent,0))]],facts:[['主要主题',tickets[0]?.kind||'—'],['关联商品',sku],['样本区间',rangeName(S.start,S.end)],['CRM 来源','企微／CRM']],insight:'客服咨询是商品体验信号，CRM 触达是服务记录。二者可以关联商品和日期，但不能直接等同于成交归因。',relations:[{label:name(D.skus,'SKU-209'),key:'product|sku|SKU-209',kind:'商品对象'},{label:'企微 / CRM',key:'channel|source|crm',kind:'渠道对象'}],evidence:tickets.slice(0,3).map(x=>({id:x.key,title:x.kind+' · 第 '+x.day+' 天',source:'客服记录',detail:x.count+' 次咨询'})),action:'打开用户服务',target:'service'};
+ return {key,group:'service',type:'service',id:'tickets',title:'用户服务',subtitle:'咨询反馈 · CRM 触达',status:'服务信号',metrics:[['咨询次数',N(count)],['咨询记录',tickets.length+' 天'],['CRM 触达',N(ChannelData.rows.filter(x=>x.source==='crm'&&x.day>=S.start&&x.day<=S.end).reduce((a,x)=>a+x.sent,0))]],facts:[['主要主题',tickets[0]?.kind||'暂无记录'],['关联商品',name(D.skus,sku)],['样本区间',rangeName(S.start,S.end)],['CRM 来源','企微／CRM']],insight:'客服咨询是商品体验信号，CRM 触达是服务记录。二者可以关联商品和日期，但不能直接等同于成交归因。',relations:[{label:name(D.skus,'SKU-209'),key:'product|sku|SKU-209',kind:'商品对象'},{label:'企微 / CRM',key:'channel|source|crm',kind:'渠道对象'}],evidence:tickets.slice(0,3).map(x=>({id:x.key,title:x.kind+' · 第 '+x.day+' 天',source:'客服记录',detail:x.count+' 次咨询'})),action:'打开用户服务',target:'service'};
 }
 function v3MInspectorContent(info){
  const tab=S.v3InspectorTab||'overview';
  if(tab==='relations'){const rel=V3M_RELATIONS[S.v3SelectedRelation];return (rel?'<article class="v3m-selected-relation"><span>'+rel.status+'</span><b>'+rel.title+'</b><p>'+rel.detail+'</p><small>数据依据：'+rel.source+'</small></article>':'')+'<div class="v3m-inspector-list">'+(info.relations||[]).map(r=>'<button data-action="v3MasterSelectObject" data-val="'+r.key+'"><span>'+r.kind+'</span><b>'+v3Esc(r.label)+'</b>'+v3MIcon('chevron',14)+'</button>').join('')+'</div>';}
- if(tab==='evidence')return '<div class="v3m-evidence-list">'+(info.evidence||[]).map(e=>'<article><div><b>'+v3Esc(e.title)+'</b><small>'+v3Esc(e.source)+' · '+v3Esc(e.id)+'</small></div><p>'+v3Esc(e.detail)+'</p></article>').join('')+'</div>';
+ if(tab==='evidence')return '<div class="v3m-evidence-list">'+(info.evidence||[]).map(e=>'<article><div><b>'+v3Esc(e.title)+'</b><small>'+v3Esc(e.source)+' · 原始记录已关联</small></div><p>'+v3Esc(e.detail)+'</p><details><summary>查看原始记录</summary><code>'+v3Esc(e.id)+'</code></details></article>').join('')+'</div>';
  if(tab==='conclusion')return '<div class="v3m-conclusion"><span>AGENT INITIAL JUDGEMENT</span><p>'+v3Esc(info.insight)+'</p><div class="v3m-next-actions"><b>下一步处置建议</b><label><input type="checkbox" data-action="v3MasterTask" data-val="version" '+(S.v3Tasks?.version?'checked':'')+'>核实商品版本与素材承诺</label><label><input type="checkbox" data-action="v3MasterTask" data-val="control" '+(S.v3Tasks?.control?'checked':'')+'>对照正常素材与计划</label><label><input type="checkbox" data-action="v3MasterTask" data-val="supply" '+(S.v3Tasks?.supply?'checked':'')+'>检查库存与履约变化</label></div></div>';
  const facts=(info.facts||[]).map(x=>'<div><span>'+v3Esc(x[0])+'</span><b>'+v3Esc(x[1])+'</b></div>').join('');
  const metrics=(info.metrics||[]).map(x=>'<div><span>'+v3Esc(x[0])+'</span><b>'+v3Esc(x[1])+'</b></div>').join('');
@@ -269,15 +271,15 @@ function v3MInspector(){
 function v3MSearchItems(q){
  const s=q.toLowerCase().trim();if(!s)return [];
  const items=[];
- D.skus.forEach(([id,label])=>items.push({label:id+' · '+label,key:'product|sku|'+id,kind:'商品'}));
- D.plans.forEach(p=>items.push({label:'计划 '+p.id+' · '+name(D.skus,p.sku),key:'ads|plan|'+p.id,kind:'计划'}));
- D.materials.forEach(m=>items.push({label:'素材 '+m.id+' · '+m.claims,key:'ads|material|'+m.id,kind:'素材'}));
+ D.skus.forEach(([id,label])=>items.push({label,key:'product|sku|'+id,kind:'商品'}));
+ D.plans.forEach(p=>items.push({label:lot(p.id),key:'ads|plan|'+p.id,kind:'计划'}));
+ D.materials.forEach(m=>items.push({label:asset(m.id),key:'ads|material|'+m.id,kind:'素材'}));
  ChannelData.configs.forEach(c=>items.push({label:c.name+' · '+c.label,key:'channel|source|'+c.id,kind:'渠道'}));
  return items.filter(x=>(x.label+' '+x.key).toLowerCase().includes(s)).slice(0,7);
 }
 function v3MFilters(){
  const dims=[['all','全部业务'],...V3_DIMENSIONS.map(d=>[d.id,d.name])],selected=S.v3Dimension||'all';
- return '<section class="v3m-filters"><div class="v3m-filter-dimensions"><b>分析范围：</b>'+dims.map(([id,label])=>'<button data-action="v3SelectDimension" data-val="'+id+'" aria-pressed="'+(selected===id)+'">'+label+'</button>').join('')+'</div><div class="v3m-filter-search"><label>'+v3MIcon('search',16)+'<input id="v3-master-search" type="search" value="'+v3Esc(S.v3Search||'')+'" placeholder="搜索商品 / 计划 / 素材 / 渠道..." autocomplete="off"></label><div id="v3-master-suggestions" class="v3m-suggestions" hidden></div></div><button class="v3m-filter-toggle" data-action="v3MasterToggleFilters" aria-expanded="'+!!S.v3FilterOpen+'">'+v3MIcon('layers',15)+' 筛选</button><button class="v3m-reset" data-action="v3MasterReset">'+v3MIcon('reset',15)+' 重置</button>'+(S.v3FilterOpen?'<div class="v3m-advanced-filters"><label>渠道<select id="channel"><option value="all">全部渠道</option>'+D.chans.map(([id,n])=>'<option value="'+id+'" '+(S.c===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label>商品<select id="sku"><option value="all">全部商品</option>'+D.skus.map(([id,n])=>'<option value="'+id+'" '+(S.sku===id?'selected':'')+'>'+id+' · '+n+'</option>').join('')+'</select></label></div>':'')+'</section>';
+ return '<section class="v3m-filters"><div class="v3m-filter-dimensions"><b>分析范围：</b>'+dims.map(([id,label])=>'<button data-action="v3SelectDimension" data-val="'+id+'" aria-pressed="'+(selected===id)+'">'+label+'</button>').join('')+'</div><div class="v3m-filter-search"><label>'+v3MIcon('search',16)+'<input id="v3-master-search" type="search" value="'+v3Esc(S.v3Search||'')+'" placeholder="搜索商品 / 计划 / 素材 / 渠道..." autocomplete="off"></label><div id="v3-master-suggestions" class="v3m-suggestions" hidden></div></div><button class="v3m-filter-toggle" data-action="v3MasterToggleFilters" aria-expanded="'+!!S.v3FilterOpen+'">'+v3MIcon('layers',15)+' 筛选</button><button class="v3m-reset" data-action="v3MasterReset">'+v3MIcon('reset',15)+' 重置</button>'+(S.v3FilterOpen?'<div class="v3m-advanced-filters"><label>渠道<select id="channel"><option value="all">全部渠道</option>'+D.chans.map(([id,n])=>'<option value="'+id+'" '+(S.c===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label>商品<select id="sku"><option value="all">全部商品</option>'+D.skus.map(([id,n])=>'<option value="'+id+'" '+(S.sku===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>':'')+'</section>';
 }
 function v3MTimeline(){
  const selected=S.start+':'+S.end,approved=v3MHasApprovedReview();
@@ -286,7 +288,7 @@ function v3MTimeline(){
  const lo=Math.min(...line.map(x=>x.v)),hi=Math.max(...line.map(x=>x.v)),span=Math.max(.001,hi-lo);
  const pts=line.map(x=>[16+(x.d-1)*1168/41,53-(x.v-lo)/span*13]);
  const poly=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
- const phases=[{id:'1:28',a:1,z:28,title:'D1 — D28',label:'基准期',desc:'ROI 稳定 · 转化平稳',kind:'base'},{id:'29:35',a:29,z:35,title:'D29 — D35',label:'异常期',desc:'ROI 下滑 '+pct(change(metrics(29,35).roi,metrics(22,28).roi),0)+' · 转化下滑',kind:'alert'},{id:'36:42',a:36,z:42,title:'D36 — D42',label:'处置观察期',desc:approved?'观察处置后变化':'待人工签批解锁',kind:'watch'}];
+ const phases=[{id:'1:28',a:1,z:28,title:'第 1—28 天',label:'基准期',desc:'ROI 稳定 · 转化平稳',kind:'base'},{id:'29:35',a:29,z:35,title:'第 29—35 天',label:'异常期',desc:'ROI 下滑 '+pct(change(metrics(29,35).roi,metrics(22,28).roi),0)+' · 转化下滑',kind:'alert'},{id:'36:42',a:36,z:42,title:'第 36—42 天',label:'处置观察期',desc:approved?'观察处置后变化':'待人工签批解锁',kind:'watch'}];
  return '<section class="v3m-timeline"><header><div><h2>42 天经营时间轴</h2><small>关键事件与异常窗口</small></div><button class="v3m-watch-link" data-action="wbNavigate" data-val="watch">查看经营回看 '+v3MIcon('arrow',15)+'</button></header><div class="v3m-time-track"><svg viewBox="0 0 1200 72" preserveAspectRatio="none" aria-hidden="true"><rect x="16" y="5" width="780" height="58" rx="12" fill="#e9efdf" opacity=".7"/><rect x="796" y="5" width="195" height="58" rx="12" fill="#fae8d0" opacity=".85"/><rect x="991" y="5" width="193" height="58" rx="12" fill="#e9efdf" opacity=".7"/><path d="M16 53H1184" stroke="#527d58" stroke-width="2"/><path d="'+poly+'" stroke="#527d58" stroke-width="1.4" fill="none" opacity=".7"/><path d="M796 9V63M991 9V63" stroke="#d18b38" stroke-width="1" stroke-dasharray="3 4"/><circle cx="16" cy="53" r="5" fill="#527d58"/><circle cx="796" cy="53" r="5" fill="#e38f34"/><circle cx="991" cy="53" r="5" fill="#e38f34"/><circle cx="1184" cy="53" r="5" fill="#527d58"/><path d="M156 48v10M505 48v10M890 48v10M1080 48v10" stroke="#527d58" stroke-width="1"/></svg><div class="v3m-phase-labels">'+phases.map(p=>'<button class="v3m-phase '+(p.kind==='alert'?'is-alert':'')+(p.kind==='watch'?' is-watch':'')+'" data-action="v3MasterRange" data-val="'+p.id+'" '+(p.kind==='watch'&&!approved?'disabled':'')+' aria-pressed="'+(selected===p.id)+'"><span><i></i><b>'+p.title+'</b><strong>'+p.label+'</strong></span><small>'+p.desc+'</small></button>').join('')+'</div></div></section>';
 }
 function v3MHome(){
@@ -296,20 +298,20 @@ function v3MHome(){
 function v3MProductView(){
  const c=metrics(S.start,S.end),rows=D.skus.map(([sku,label])=>{
   const a=ads(S.start,S.end).filter(x=>x.sku===sku),t=tx(S.start,S.end).filter(x=>x.sku===sku),sp=sum(a,'sp'),gmv=sum(t,'gmv'),paid=sum(t,'paid'),uv=sum(t,'uv'),ver=D.versions.filter(x=>x.sku===sku&&x.day<=S.end).sort((x,y)=>x.day-y.day).at(-1);
-  return {sku,label,sp,gmv,roi:ratio(sum(a,'gmv'),sp),paid,cvr:ratio(paid,uv),ver:ver?.version||'—'};
+  return {sku,label,sp,gmv,roi:ratio(sum(a,'gmv'),sp),paid,cvr:ratio(paid,uv),ver:ver?.version||'未记录'};
  });
  const roiMax=Math.max(1,...rows.map(r=>Number.isFinite(r.roi)?r.roi:0));
- const table='<div class="v3m-product-table-wrap"><table class="v3m-product-table"><thead><tr><th>商品 SKU</th><th>商品版本</th><th>投放花费</th><th>成交额</th><th>ROI</th><th>支付订单</th><th>支付转化率</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(S.sku===r.sku?'is-selected':'')+'"><td><button data-action="v3MasterProductSelect" data-val="'+r.sku+'"><b>'+r.sku+'</b><small>'+v3Esc(r.label)+'</small></button></td><td>'+r.ver+'</td><td>'+money(r.sp)+'</td><td>'+money(r.gmv)+'</td><td><div class="v32-roi-cell"><b>'+N(r.roi,2)+'</b><span aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,(Number.isFinite(r.roi)?r.roi:0)/roiMax*100))+'%"></i></span></div></td><td>'+N(r.paid)+'</td><td>'+N(r.cvr*100,2)+'%</td></tr>').join('')+'</tbody></table></div>';
- const versions=[...new Set(D.versions.map(v=>v.sku))].map(sku=>'<div class="v32-version-group"><header><b>'+v3Esc(sku)+'</b><span>'+v3Esc(name(D.skus,sku))+'</span></header><div class="v32-version-sequence">'+D.versions.filter(v=>v.sku===sku).sort((a,b)=>a.day-b.day).map(v=>'<article><span>D'+String(v.day).padStart(2,'0')+'</span><b>'+v3Esc(v.version)+'</b><small>'+v3Esc(v.benefit)+'</small></article>').join('')+'</div></div>').join('');
- return '<div class="crumbs">'+b('返回经营指挥台','home','','plain')+' <span>/</span> 商品分析</div>'+compactTitle('商品分析','<div class="filters">'+params()+'</div>','<span class="cc-title-sub">PRODUCT PORTFOLIO · SKU & BENEFIT VERSION</span>')+'<section class="v3m-product-page"><div class="v3m-product-kpis"><article><span>商品 SKU</span><b>'+D.skus.length+'</b></article><article><span>商品版本记录</span><b>'+D.versions.length+'</b></article><article><span>当前支付订单</span><b>'+N(c.paid)+'</b></article><article><span>当前成交额</span><b>'+money(c.gmv)+'</b></article></div><section class="v3m-product-table-card"><header><h2>商品经营表现</h2><small>'+rangeName(S.start,S.end)+'</small></header>'+table+'</section><section class="v3m-version-card"><header><h2>商品权益版本记录</h2><small>版本变更按 SKU 留痕</small></header><div>'+versions+'</div></section></section>';
+ const table='<div class="v3m-product-table-wrap"><table class="v3m-product-table"><thead><tr><th>商品</th><th>商品版本</th><th>投放花费</th><th>成交额</th><th>ROI</th><th>支付订单</th><th>支付转化率</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(S.sku===r.sku?'is-selected':'')+'"><td><button data-action="v3MasterProductSelect" data-val="'+r.sku+'"><b>'+v3Esc(r.label)+'</b></button></td><td>'+v3Esc(v3MVersionLabel(r.ver))+'</td><td>'+money(r.sp)+'</td><td>'+money(r.gmv)+'</td><td><div class="v32-roi-cell"><b>'+N(r.roi,2)+'</b><span aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,(Number.isFinite(r.roi)?r.roi:0)/roiMax*100))+'%"></i></span></div></td><td>'+N(r.paid)+'</td><td>'+N(r.cvr*100,2)+'%</td></tr>').join('')+'</tbody></table></div>';
+ const versions=[...new Set(D.versions.map(v=>v.sku))].map(sku=>'<div class="v32-version-group"><header><b>'+v3Esc(name(D.skus,sku))+'</b></header><div class="v32-version-sequence">'+D.versions.filter(v=>v.sku===sku).sort((a,b)=>a.day-b.day).map(v=>'<article><span>'+v3MDayLabel(v.day)+'</span><b>'+v3Esc(v3MVersionLabel(v.version))+'</b><small>'+v3Esc(v.benefit)+'</small></article>').join('')+'</div></div>').join('');
+ return '<div class="crumbs">'+b('返回经营指挥台','home','','plain')+' <span>/</span> 商品分析</div>'+compactTitle('商品分析','<div class="filters">'+params()+'</div>','<span class="cc-title-sub">PRODUCT PORTFOLIO · SKU & BENEFIT VERSION</span>')+'<section class="v3m-product-page"><div class="v3m-product-kpis"><article><span>商品数</span><b>'+D.skus.length+'</b></article><article><span>商品版本记录</span><b>'+D.versions.length+'</b></article><article><span>当前支付订单</span><b>'+N(c.paid)+'</b></article><article><span>当前成交额</span><b>'+money(c.gmv)+'</b></article></div><section class="v3m-product-table-card"><header><h2>商品经营表现</h2><small>'+rangeName(S.start,S.end)+'</small></header>'+table+'</section><section class="v3m-version-card"><header><h2>商品权益版本记录</h2><small>按商品留存权益变化</small></header><div>'+versions+'</div></section></section>';
 }
 function v32ServiceTrend(values,days,color){
  const w=400,h=132,l=30,r=390,t=15,b=108,max=Math.max(1,...values),ceil=Math.max(2,Math.ceil(max/2)*2);
  const x=i=>l+(r-l)*i/Math.max(1,values.length-1),y=v=>b-(b-t)*v/ceil;
  const path=values.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
  const grid=[0,ceil/2,ceil].map(v=>'<line x1="'+l+'" x2="'+r+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e3dfd1"/><text x="'+(l-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+N(v)+'</text>').join('');
- const ticks=days.map((d,i)=>i===0||i===days.length-1||i===Math.floor(days.length/2)?'<text x="'+x(i)+'" y="125" text-anchor="middle">D'+String(d).padStart(2,'0')+'</text>':'').join('');
- const pts=values.map((v,i)=>values.length<=10?'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="2.5" fill="'+color+'"><title>D'+days[i]+' · '+N(v)+'</title></circle>':'').join('');
+ const ticks=days.map((d,i)=>i===0||i===days.length-1||i===Math.floor(days.length/2)?'<text x="'+x(i)+'" y="125" text-anchor="middle">'+d+'日</text>':'').join('');
+ const pts=values.map((v,i)=>values.length<=10?'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="2.5" fill="'+color+'"><title>'+v3MDayLabel(days[i])+' · '+N(v)+'</title></circle>':'').join('');
  return '<svg class="v32-service-chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="每日咨询记录变化">'+grid+'<path d="'+path+' L'+x(values.length-1)+' '+b+' L'+l+' '+b+' Z" fill="'+color+'" opacity=".10"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'+pts+ticks+'</svg>';
 }
 function v3MServiceView(){
@@ -322,12 +324,12 @@ function v3MServiceView(){
  const ticketSeries=days.map(day=>sum(tickets.filter(x=>x.day===day),'count'));
  const crmSeries=days.map(day=>sum(crm.filter(x=>x.day===day),'service'));
  const delta=priorCount?change(ticketCount,priorCount):null;
- const ticketRows=tickets.slice().sort((x,y)=>y.day-x.day).slice(0,8).map(x=>'<tr><td>D'+String(x.day).padStart(2,'0')+'</td><td>'+x.sku+'</td><td>'+v3Esc(x.kind)+'</td><td><b>'+N(x.count)+'</b></td><td>'+x.key+'</td></tr>').join('');
- const crmRows=crm.slice().sort((x,y)=>y.day-x.day).slice(0,8).map(x=>'<tr><td>D'+String(x.day).padStart(2,'0')+'</td><td>'+x.sku+'</td><td>'+N(x.sent)+'</td><td>'+N(x.clicks)+'</td><td>'+N(x.service)+'</td><td>'+N(x.paid)+'</td></tr>').join('');
+ const ticketRows=tickets.slice().sort((x,y)=>y.day-x.day).slice(0,8).map(x=>'<tr><td>'+v3MDayLabel(x.day)+'</td><td>'+v3Esc(name(D.skus,x.sku))+'</td><td>'+v3Esc(x.kind)+'</td><td><b>'+N(x.count)+'</b></td><td><details><summary>查看记录</summary><code>'+v3Esc(x.key)+'</code></details></td></tr>').join('');
+ const crmRows=crm.slice().sort((x,y)=>y.day-x.day).slice(0,8).map(x=>'<tr><td>'+v3MDayLabel(x.day)+'</td><td>'+v3Esc(name(D.skus,x.sku))+'</td><td>'+N(x.sent)+'</td><td>'+N(x.clicks)+'</td><td>'+N(x.service)+'</td><td>'+N(x.paid)+'</td></tr>').join('');
  const versions=D.versions.filter(v=>v.sku==='SKU-209'&&v.day<=z).sort((x,y)=>x.day-y.day);
  const currentVersion=versions.at(-1),changedVersions=versions.filter(v=>v.day>1&&v.day>=a&&v.day<=z);
- const changeNote=changedVersions.length?'区间内发生商品权益版本 '+changedVersions.map(v=>v.version+'（D'+String(v.day).padStart(2,'0')+'）').join('、')+' 变更。':'当前权益版本 '+(currentVersion?.version||'未记录')+'；本区间无版本变更。';
- const insight=skuFilter==='SKU-209'||skuFilter==='all'?'SKU-209 的音频获取咨询在 D29 起明显集中；应结合商品权益版本、兑换入口与客服原始记录核对。客服咨询和 CRM 触达分别统计，不做用户级拼接。':'当前商品筛选下暂无可对应的客服咨询记录。';
+ const changeNote=changedVersions.length?'区间内发生商品权益版本 '+changedVersions.map(v=>v3MVersionLabel(v.version)+'（'+v3MDayLabel(v.day)+'）').join('、')+' 变更。':'当前权益'+v3MVersionLabel(currentVersion?.version)+'；本区间无版本变更。';
+ const insight=skuFilter==='SKU-209'||skuFilter==='all'?'听力精练套装的音频获取咨询在第 29 天起明显集中；应结合商品权益版本、兑换入口与客服原始记录核对。客服咨询和 CRM 触达分别统计，不做用户级拼接。':'当前商品筛选下暂无可对应的客服咨询记录。';
  return '<div class="crumbs">'+b('返回经营指挥台','home','','plain')+' <span>/</span> 用户服务</div>'+
  compactTitle('用户服务','<div class="filters">'+params()+'</div>','<span class="cc-title-sub">CUSTOMER SERVICE · CRM SIGNALS</span>')+
  '<section class="v3m-service-page">'+
@@ -338,9 +340,9 @@ function v3MServiceView(){
  '<article><span>CRM 服务咨询</span><b>'+N(crmService)+'</b><small>活动与服务触点</small></article>'+
  '</div>'+
  '<div class="v3m-service-grid">'+
- '<section class="v3m-service-panel"><header><div><h2>客服咨询趋势</h2><small>'+period+' · D.tickets</small></div><b>'+N(ticketCount)+' 次</b></header><div class="v3m-service-trend"><div><strong>'+N(ticketCount)+'</strong><small>区间咨询量</small></div>'+v32ServiceTrend(ticketSeries,days,'#c48636')+'</div><div class="v3m-service-foot">'+(changeNote||'客服记录按日期与商品归集')+'</div></section>'+
- '<section class="v3m-service-panel"><header><div><h2>企微 / CRM 服务触点</h2><small>'+period+' · ChannelData</small></div><b>'+N(crmService)+' 次</b></header><div class="v3m-service-trend"><div><strong>'+N(crmClicks)+'</strong><small>活动点击</small></div>'+v32ServiceTrend(crmSeries,days,'#648b68')+'</div><div class="v3m-service-foot">触达、点击、咨询、活动内首购分别统计；不与客服记录拼接用户</div></section>'+
- '<section class="v3m-service-panel"><header><div><h2>客服原始记录</h2><small>'+tickets.length+' 条记录</small></div><span>来源：客服记录</span></header><div class="v3m-service-table-wrap"><table class="v3m-service-table"><thead><tr><th>日期</th><th>商品</th><th>咨询类型</th><th>数量</th><th>记录 ID</th></tr></thead><tbody>'+(ticketRows||'<tr><td colspan="5">当前区间暂无记录</td></tr>')+'</tbody></table></div></section>'+
+ '<section class="v3m-service-panel"><header><div><h2>客服咨询趋势</h2><small>'+period+' · 客服记录</small></div><b>'+N(ticketCount)+' 次</b></header><div class="v3m-service-trend"><div><strong>'+N(ticketCount)+'</strong><small>区间咨询量</small></div>'+v32ServiceTrend(ticketSeries,days,'#c48636')+'</div><div class="v3m-service-foot">'+(changeNote||'客服记录按日期与商品归集')+'</div></section>'+
+ '<section class="v3m-service-panel"><header><div><h2>企微 / CRM 服务触点</h2><small>'+period+' · 企微／CRM 数据</small></div><b>'+N(crmService)+' 次</b></header><div class="v3m-service-trend"><div><strong>'+N(crmClicks)+'</strong><small>活动点击</small></div>'+v32ServiceTrend(crmSeries,days,'#648b68')+'</div><div class="v3m-service-foot">触达、点击、咨询、活动内首购分别统计；不与客服记录拼接用户</div></section>'+
+ '<section class="v3m-service-panel"><header><div><h2>客服原始记录</h2><small>'+tickets.length+' 条记录</small></div><span>来源：客服记录</span></header><div class="v3m-service-table-wrap"><table class="v3m-service-table"><thead><tr><th>日期</th><th>商品</th><th>咨询类型</th><th>数量</th><th>原始记录</th></tr></thead><tbody>'+(ticketRows||'<tr><td colspan="5">当前区间暂无记录</td></tr>')+'</tbody></table></div></section>'+
  '<section class="v3m-service-panel"><header><div><h2>企微 / CRM 触达记录</h2><small>'+crm.length+' 条记录</small></div><span>来源：CRM</span></header><div class="v3m-service-table-wrap"><table class="v3m-service-table"><thead><tr><th>日期</th><th>商品</th><th>触达</th><th>点击</th><th>咨询</th><th>首购</th></tr></thead><tbody>'+(crmRows||'<tr><td colspan="6">当前筛选没有 CRM 记录</td></tr>')+'</tbody></table></div><div class="v3m-service-foot">'+insight+'</div></section>'+
  '</div></section>';
 }

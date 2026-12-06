@@ -10,8 +10,9 @@ const ratio=(a,b)=>b>0?a/b:NaN, change=(a,b)=>b>0?(a/b-1)*100:NaN;
 const day=n=>'第 '+n+' 天';
 const rangeName=(a,z)=>a===z?day(a):'第 '+a+' 至 '+z+' 天';
 const phaseName=(a,z)=>({'29:35':'异常期','22:28':'异常前一周','15:28':'前两周','1:35':'截至异常期','36:42':'处置后观察期'}[a+':'+z]||rangeName(a,z));
-const lot=id=>{const p=D.plans.find(x=>x.id===id);return !p?'全部适用计划':name(D.skus,p.sku)+' · '+name(D.chans,p.c)+(id==='P01'?' · 主要增投组':id==='P02'?' · 对照':'');};
+const lot=id=>{const p=D.plans.find(x=>x.id===id);return !p?'全部适用计划':name(D.skus,p.sku)+' · '+name(D.chans,p.c)+' · '+(id==='P01'?'主要增投组':id==='P02'?'正常对照组':'第 '+Number(String(id).slice(1))+' 组');};
 const asset=id=>{const m=D.materials.find(x=>x.id===id);return m?m.type.split(' · ')[0]+'：'+m.claims:'未锁定单条素材';};
+const planShort=id=>{const p=D.plans.find(x=>x.id===id);return !p?'全部适用计划':id==='P01'?'主要增投组':id==='P02'?'正常对照组':name(D.chans,p.c)+' · 第 '+Number(String(id).slice(1))+' 组';};
 const edition=(sku,ver)=>{const v=D.versions.find(x=>x.sku===sku&&x.version===ver);return v?(sku==='SKU-209'?(ver==='V02'?'音频仍可领取，首屏无领取说明':'首屏含音频领取说明'):'含'+v.benefit):(ver==='V01'?'初始商品版本（无权益明细）':ver==='V02'?'更新后版本（无权益明细）':'无适用版本记录');};
 const name=(arr,id)=>arr.find(x=>x[0]===id)?.[1]||'全部';
 const bad=key=>D.alerts.find(a=>a.id===key);
@@ -72,18 +73,18 @@ function home(){
  '<div class="layout"><div class="stack">'+panel('经营趋势','逐日数据 · 指标共享时间轴，各自显示数值单位',timeline(),'<div class="legend"><span><i></i>实际</span><span><i class="lgBase"></i>基准周</span><span><i class="lgRisk"></i>异常</span></div>')+
  panel('渠道与商品表现','点一行筛选当前看板',operatingTable(),'<div class="buttons">'+b('按商品','group','sku',S.survey==='sku'?'primary':'')+b('按渠道','group','c',S.survey==='c'?'primary':'')+'</div>')+
  '</div><aside class="stack" id="sidebar">'+sideEntry()+panel('异常监测','按当前日期和对象显示',anomalyRows(),'<span class="badge risk">'+alertsIn().length+' 条信号</span>')+
- panel('库存风险窗口','SKU-118 · 预计缺口 2.8 天',stockRail(3.2,6)+b('查看库存明细','open','stock','plain'),'<span class="badge risk">待到货</span>')+
+ panel('库存风险窗口',name(D.skus,'SKU-118')+' · 预计缺口 2.8 天',stockRail(3.2,6)+b('查看库存明细','open','stock','plain'),'<span class="badge risk">待到货</span>')+
  panel('数据范围','经营数据集 / 42 天','<div class="details"><p><strong>28 天</strong> 历史趋势 <span class="chip">D01–28</span></p><p><strong>7 天</strong> 异常区间 <span class="chip">异常期 · 第 29 至 35 天</span></p><p><strong>7 天</strong> 处置观察 <span class="chip">'+(canWatch()?'D36–42':'审核后解锁')+'</span></p></div>')+'</aside></div>';
 }
 function stockRail(left,right){
  const end=Math.max(left,right,0.1),first=Math.min(left,right);return '<div class="rail" style="grid-template-columns:'+Math.max(first,.1)+'fr '+Math.max(.1,end-first)+'fr 1fr"><span>D0 今日</span><span>'+(left<=right?N(left,1)+' 天可售':N(right,1)+' 天到货')+'</span><span>'+(left<=right?N(right,1)+' 天到货':N(left,1)+' 天可售')+'</span></div><div class="rail-labels"><span>当前可售</span><span>'+(left<right?N(right-left,1)+' 天预计缺口':'覆盖补货间隔')+'</span><span>预计补货</span></div>';
 }
 function bars(){
- const r=financialRows('delta'), tot=r.reduce((a,x)=>a+x.delta,0), max=Math.max(1,...r.map(x=>Math.abs(x.delta))), share=r.find(x=>x.id==='P01')?.delta;
- const shown=S.showPlans||r.length<=5?r:(S.plan&&!r.slice(0,5).some(x=>x.id===S.plan)?[...r.slice(0,4),r.find(x=>x.id===S.plan)].filter(Boolean):r.slice(0,5));const rows=shown.map(x=>b('<span class="mono">'+x.id+'</span><span class="track"><span class="fill '+(x.id==='P01'?'highlight':'')+'" style="width:'+Math.max(1,Math.abs(x.delta)/max*100)+'%"></span></span><span class="number">'+diff(x.delta,0)+' 元</span>','plan',x.id,'bar-row','aria-pressed="'+(S.plan===x.id)+'"')).join('');
- return '<div class="panel-note" style="border-top:0;margin-bottom:7px">净增量 <strong>'+money(tot)+'</strong>'+(share>0&&tot>0?' · P01 占 '+N(share/tot*100,1)+'%':'')+' · 与前等长区间比</div><div class="horizontal">'+rows+'</div>'+(r.length>5?b(S.showPlans?'收起计划':'查看全部 '+r.length+' 条计划','showPlans','','plain'):'');
-}
-function materials(){
+ const r=financialRows('delta'),tot=r.reduce((a,x)=>a+x.delta,0),max=Math.max(1,...r.map(x=>Math.abs(x.delta))),share=r.find(x=>x.id==='P01')?.delta;
+ const shown=S.showPlans||r.length<=5?r:(S.plan&&!r.slice(0,5).some(x=>x.id===S.plan)?[...r.slice(0,4),r.find(x=>x.id===S.plan)].filter(Boolean):r.slice(0,5));
+ const rows=shown.map(x=>b('<span class="mono">'+lot(x.id)+'</span><span class="track"><span class="fill '+(x.id==='P01'?'highlight':'')+'" style="width:'+Math.max(1,Math.abs(x.delta)/max*100)+'%"></span></span><span class="number">'+diff(x.delta,0)+' 元</span>','plan',x.id,'bar-row','aria-pressed="'+(S.plan===x.id)+'"')).join('');
+ return '<div class="panel-note" style="border-top:0;margin-bottom:7px">净增量 <strong>'+money(tot)+'</strong>'+(share>0&&tot>0?' · 主要增投组占 '+N(share/tot*100,1)+'%':'')+' · 与前等长区间比</div><div class="horizontal">'+rows+'</div>'+(r.length>5?b(S.showPlans?'收起计划':'查看全部 '+r.length+' 条计划','showPlans','','plain'):'');
+}function materials(){
  const r=ads(S.start,S.end),groups=D.materials.filter(x=>!S.plan||x.p===S.plan).map(m=>{const q=r.filter(x=>x.id===m.id),sp=sum(q,'sp'),gmv=sum(q,'gmv');return {...m,sp,gmv,roi:ratio(gmv,sp),orders:sum(q,'orders'),version:q.at(-1)?.version??'无法计算',records:q};}).filter(m=>m.sp>0);
  return groups.sort((a,b)=>S.sort==='roi'?b.roi-a.roi:b.sp-a.sp);
 }
@@ -100,15 +101,15 @@ function materialTable(ms){
 }
 function materialEvidence(m){
  if(!m)return '';
- const versions=D.versions.filter(x=>x.sku===m.sku&&x.version===m.version), v=versions[0];
- return panel(m.id+' · 原始素材记录',m.p+' / '+m.sku,'<div class="details"><p>素材卖点：<strong>'+m.claims+'</strong></p><p>落地版本：<strong>'+m.version+'</strong> · '+(v?v.benefit:'未补充版本权益')+'</p><p class="panel-note">'+(m.records.slice(-3).map(x=>x.key+' · '+money(x.sp)).join(' ｜ '))+'</p></div>',b('清除选中','material','','plain'));
-}
-function roiView(){
+ const versions=D.versions.filter(x=>x.sku===m.sku&&x.version===m.version),v=versions[0];
+ const raw=m.records.slice(-3).map(x=>x.key+' · '+money(x.sp)).join(' ｜ ');
+ return panel(asset(m.id)+' · 原始素材记录',lot(m.p)+' / '+name(D.skus,m.sku),'<div class="details"><p>素材卖点：<strong>'+m.claims+'</strong></p><p>落地权益：<strong>'+edition(m.sku,m.version)+'</strong> · '+(v?v.benefit:'暂无版本权益记录')+'</p><details class="source-id"><summary>查看原始投放记录</summary><code>'+raw+'</code></details></div>',b('清除选中','material','','plain'));
+}function roiView(){
  const ms=materials(),m=ms.find(q=>q.id===S.material);
- return '<div class="crumbs">'+b('← 返回经营罗盘','home','','plain')+'<span>/</span><strong>投放异常下钻</strong>'+(S.plan?'<span class="chip">'+S.plan+'</span>':'')+'</div>'+
+ return '<div class="crumbs">'+b('← 返回经营罗盘','home','','plain')+'<span>/</span><strong>投放异常下钻</strong>'+(S.plan?'<span class="chip">'+lot(S.plan)+'</span>':'')+'</div>'+
  hero('投放 ROI 下钻','比较两个周期的计划贡献，再到素材和实际落地版本。','02 / PERFORMANCE DIAGNOSTICS')+kpis()+
  '<div class="layout"><div class="stack"><div class="analysis-grid">'+panel('计划花费增量贡献',rangeName(S.start,S.end)+' · 以计划为粒度',bars(),b('全部计划','plan','','plain'))+
- panel('素材效率分布',S.plan?'当前计划 '+S.plan:'当前范围 · 全部计划',scatter(ms))+'</div>'+
+ panel('素材效率分布',S.plan?lot(S.plan):'当前范围 · 全部计划',scatter(ms))+'</div>'+
  panel('素材明细','与计划、气泡和筛选同步',materialTable(ms),'<div class="buttons">'+b('按花费','sort','sp',S.sort==='sp'?'primary':'')+b('按 ROI','sort','roi',S.sort==='roi'?'primary':'')+'</div>')+
  '</div><aside id="sidebar" class="stack">'+agentPanel()+materialEvidence(m)+'</aside></div>';
 }
@@ -129,14 +130,14 @@ function agentPanel(){
  else{
  const p=financialRows('delta').find(x=>x.id===S.runPlan);
  const mode=S.path, isM=mode==='material', miss=mode==='missing';
- content='<div class="workflow">'+step(1,'定位花费增量','按计划比较基准周和异常周')+(S.progress>=2?step(2,isM?'核对素材与落地版本':miss?'检查归因完整性':'检查流量成本和支付变化',isM?'对照素材 M01 与 SKU-042 · V02':miss?'没有可比较的双周期样本':'对照点击成本、交易表现与其他计划'):'')+(S.progress>=3?step(3,'复核正常对照与证据缺口',isM?'同计划其他素材没有承诺进阶音频':miss?'证据不足，暂不建议处置':'检查正常参照，暂不认定单一素材为因'):'')+(S.progress>=4?step(4,'人工决定','批准、驳回，或者要求补查'):'')+'</div>';
+ content='<div class="workflow">'+step(1,'定位花费增量','按计划比较基准周和异常周')+(S.progress>=2?step(2,isM?'核对素材与落地版本':miss?'检查归因完整性':'检查流量成本和支付变化',isM?'对照'+asset('M01')+' 与 '+name(D.skus,'SKU-042')+' · '+edition('SKU-042','V02'):miss?'没有可比较的双周期样本':'对照点击成本、交易表现与其他计划'):'')+(S.progress>=3?step(3,'复核正常对照与证据缺口',isM?'同计划其他素材没有承诺进阶音频':miss?'证据不足，暂不建议处置':'检查正常参照，暂不认定单一素材为因'):'')+(S.progress>=4?step(4,'人工决定','批准、驳回，或者要求补查'):'')+'</div>';
  ev+=proof(p?p.id:'QUERY01','两期计划花费',p?money(p.base)+' → '+money(p.sp)+'，变化 '+diff(p.delta,0)+' 元。范围 '+rangeName(S.start,S.end)+'；按样本底表加总。':'该范围没有投放样本。');
  if(S.progress>=2){const now=ads(S.start,S.end),prev=ads(...bounds());
- ev+=isM?proof('V042-02 / '+(now.find(x=>x.id==='M01'&&x.day>=29)?.key??'M01'),'已核实：素材与商品权益不匹配','M01 承诺进阶音频；实际落至 SKU-042 版本 V02，权益只列基础练习。可在素材明细打开原始记录。'):miss?proof('QUERY02','双期样本不足','基准期或当前期缺少可比花费，不能计算足够稳健的增量。'):proof('QUERY02','流量与转化对比','点击成本 '+N(ratio(sum(prev,'sp'),sum(prev,'clicks')),2)+' → '+N(ratio(sum(now,'sp'),sum(now,'clicks')),2)+' 元；支付转化率 '+N(base.cvr*100,2)+'% → '+N(cur.cvr*100,2)+'%。均为当前筛选范围。');}
- if(S.progress>=3){const ms=materials(), inPlan=ms.filter(x=>x.p===S.runPlan);const a=inPlan.find(x=>x.id==='M02');ev+=isM?proof('M02 / V042-02','反例：同一落地版本也有正常素材','M02 只写基础练习，落地也为 V02。'+(a?'本期 ROI '+N(a.roi,2)+'。':'')+'版本错配属实，仍不足以解释全部 ROI 降幅。'):proof('QUERY03','待核实：没有足够证据归因','记录渠道、商品、时间范围，建议补看同类计划和归因回补；不把同期变化写成原因。');}
+ ev+=isM?proof('V042-02 / '+(now.find(x=>x.id==='M01'&&x.day>=29)?.key??'M01'),'已核实：素材与商品权益不匹配','素材承诺进阶音频；实际落至 '+name(D.skus,'SKU-042')+' '+edition('SKU-042','V02')+'，权益只列基础练习。可在素材明细打开原始记录。'):miss?proof('QUERY02','双期样本不足','基准期或当前期缺少可比花费，不能计算足够稳健的增量。'):proof('QUERY02','流量与转化对比','点击成本 '+N(ratio(sum(prev,'sp'),sum(prev,'clicks')),2)+' → '+N(ratio(sum(now,'sp'),sum(now,'clicks')),2)+' 元；支付转化率 '+N(base.cvr*100,2)+'% → '+N(cur.cvr*100,2)+'%。均为当前筛选范围。');}
+ if(S.progress>=3){const ms=materials(), inPlan=ms.filter(x=>x.p===S.runPlan);const a=inPlan.find(x=>x.id==='M02');ev+=isM?proof('M02 / V042-02','反例：同一落地版本也有正常素材','同组对照素材只写基础练习，落地也为 '+edition('SKU-042','V02')+'。'+(a?'本期 ROI '+N(a.roi,2)+'。':'')+'版本错配属实，仍不足以解释全部 ROI 降幅。'):proof('QUERY03','待核实：没有足够证据归因','记录渠道、商品、时间范围，建议补看同类计划和归因回补；不把同期变化写成原因。');}
  content+='<div class="details">'+ev+'</div>';
  if(S.progress<3)content+='<div class="buttons" style="margin-top:12px">'+b('运行下一项查询','next','','primary')+'</div>';
- else if(!S.decision)content+='<p class="svg-hint" style="margin-top:11px">'+(isM?'建议：先在演示中停用权益错配素材 M01，再观察 7 天。':'建议：补充同类计划或等待归因成熟。')+'</p><div class="buttons" style="margin-top:9px">'+b(isM?'进入人工审核':'记录待核实','review','','primary')+b('重新调查','start','','plain')+'</div>';
+ else if(!S.decision)content+='<p class="svg-hint" style="margin-top:11px">'+(isM?'建议：先在演示中停用权益错配的进阶音频口播，再观察 7 天。':'建议：补充同类计划或等待归因成熟。')+'</p><div class="buttons" style="margin-top:9px">'+b(isM?'进入人工审核':'记录待核实','review','','primary')+b('重新调查','start','','plain')+'</div>';
  else content+='<div class="notice" style="margin-top:12px">'+(S.decision==='approved'?'已批准模拟处置。回到同一经营范围查看观察期。':S.decision==='rejected'?'已驳回。没有改变投放状态。':'已记录待核实，未改变投放状态。')+'</div><div class="buttons" style="margin-top:9px">'+(S.decision==='approved'?b('回罗盘看观察期','watch','','primary'):b('返回罗盘','home','','primary'))+b('重新调查','start','','plain')+'</div>';
  }
  return panel('Agent 调查','当前范围 · '+name(D.chans,S.c)+' / '+name(D.skus,S.sku),content,'<span class="badge">本地模拟</span>','detail-case');
@@ -145,7 +146,7 @@ function stockView(){
  const ed=Math.min(S.end,42),list=D.inventory.filter(x=>x.day===ed&&(S.sku==='all'||S.sku===x.sku)), sel=list.find(x=>x.sku===S.stockSku)||list.find(x=>x.sku==='SKU-118')||list[0];
  const scale=Math.max(1,...list.flatMap(x=>[Number.isFinite(ratio(x.units,x.rate))?ratio(x.units,x.rate):0,Math.max(0,x.eta-ed)]));
  const cover=x=>{const n=ratio(x.units,x.rate),arrival=Math.max(0,x.eta-ed),valid=Number.isFinite(n),gap=valid?Math.max(0,arrival-n):0,bar=valid?Math.max(0,Math.min(100,n/scale*100)):0,eta=Math.max(0,Math.min(100,arrival/scale*100));return '<div class="v32-stock-cell'+(gap>0?' is-risk':'')+'"><b>'+N(n,1)+'</b><div class="v32-stock-track" title="库存覆盖与预计到货时间"><span style="width:'+bar+'%"></span><i style="left:'+eta+'%"></i></div>'+(gap>0?'<small>预计缺口 '+N(gap,1)+' 天</small>':'')+'</div>';};
- const show=sel?stockRail(ratio(sel.units,sel.rate),Math.max(0,sel.eta-ed))+'<p class="panel-note">'+name(D.skus,sel.sku)+' · 当前 '+N(sel.units)+' 件 / 近 7 日日均 '+N(sel.rate)+' 件；补货 '+N(sel.qty)+' 件，预计 '+day(sel.eta)+' 到仓。</p>':'<p class="empty">这个筛选范围没有库存记录。请选择其他商品或时间。</p>';
+ const show=sel?stockRail(ratio(sel.units,sel.rate),Math.max(0,sel.eta-ed))+'<details class="source-id"><summary>查看原始投放记录</summary><code>'+name(D.skus,sel.sku)+' · 当前 '+N(sel.units)+' 件 / 近 7 日日均 '+N(sel.rate)+' 件；补货 '+N(sel.qty)+' 件，预计 '+day(sel.eta)+' 到仓。</p>':'<p class="empty">这个筛选范围没有库存记录。请选择其他商品或时间。</p>';
  return '<div class="crumbs">'+b('← 返回经营罗盘','home','','plain')+'</div>'+hero('库存风险下钻','对照可售时间和补货预计时间，定位断档风险。','03 / INVENTORY RISK')+
  '<div class="layout">'+panel('SKU 库存与补货',day(ed)+' 快照 · 库存以 SKU 汇总，不按渠道拆分','<div class="table-wrap v32-stock-table"><table><thead><tr><th>商品</th><th>可售量</th><th>日均销量</th><th>可售天数 · 到货对照</th><th>到货时间</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+b(name(D.skus,x.sku),'stockSku',x.sku,'plain')+'</td><td>'+N(x.units)+'</td><td>'+N(x.rate)+'</td><td>'+cover(x)+'</td><td>'+day(x.eta)+'</td></tr>').join('')+'</tbody></table></div>')+panel('风险窗口',sel?name(D.skus,sel.sku):'当前筛选范围',show,'<span class="badge risk">预计</span>')+'</div>';
 }
@@ -162,12 +163,12 @@ function conversionView(){
  '<div class="layout">'+panel('访客与转化相对变化','访客 '+pct(change(x.uv,y.uv))+' · 支付转化率 '+pct(change(x.cvr,y.cvr))+' · 相对前等长区间',convPlot(S.start,S.end)+ '<p class="svg-hint">点击数据点查看当天线索 · 同一百分比坐标，原始数量见罗盘。</p>')+
  panel('变更线索',day(d)+' · 商品详情与客服',allowed?'<div class="details">'+proof(v?.id??'无法计算','听力精练套装 · '+edition('SKU-209',v?.version),v?.note??'没有版本记录。')+proof(c?.key??'无法计算','客服 · 音频领取咨询',c?c.count+' 件（商品维度，未按渠道拆分）。':'没有当日记录。')+'<p class="notice">这些记录可用于追查，单凭同期变化还不能确认原因。</p></div>':'<p class="empty">该商品没有记录到详情变更或音频领取咨询，可切换商品查看。</p>')+'</div>';
 }
-function historyView(){ return hero('调查记录','复查每次调查范围、处置决定与观察结果。','05 / INVESTIGATION LOG',false)+panel('本次演示记录','记录只写入此浏览器会话，不连接外部平台',S.records.length?'<div class="details">'+S.records.slice().reverse().map(r=>proof(r.id,({approved:'批准模拟处置',rejected:'驳回建议',more:'要求补查'}[r.status])+' · '+r.p,(r.status==='approved'?'M01 · V02 权益错配；观察 D36–42。':'未改变投放状态。')+' 调查范围 '+day(r.start)+'–'+day(r.end)+' / '+name(D.chans,r.c)+' / '+name(D.skus,r.sku))).join('')+'</div>':'<p class="empty">还没有审核记录。先到经营罗盘查看 ROI 异常。</p>',b('返回罗盘','home','','plain')); }
-function watchNote(){if(!canWatch()||S.view!=='home'||S.start!==36)return '';const [v]=compare(),a=metrics(29,35);return '<section class="watch"><span class="badge">观察期 D36–42</span><b>处置已记录</b><span>同筛选范围：ROI '+N(a.roi,2)+' → '+N(v.roi,2)+' · 后两天归因暂估 · 改善不等于证实单一原因。</span>'+b('回看审核记录','history','','plain')+'</section>'}
+function historyView(){ return hero('调查记录','复查每次调查范围、处置决定与观察结果。','05 / INVESTIGATION LOG',false)+panel('本次演示记录','记录只写入此浏览器会话，不连接外部平台',S.records.length?'<div class="details">'+S.records.slice().reverse().map(r=>proof(r.id,({approved:'批准模拟处置',rejected:'驳回建议',more:'要求补查'}[r.status])+' · '+r.p,(r.status==='approved'?'进阶音频口播 · 第二版权益错配；观察第 36—42 天。':'未改变投放状态。')+' 调查范围 '+day(r.start)+'–'+day(r.end)+' / '+name(D.chans,r.c)+' / '+name(D.skus,r.sku))).join('')+'</div>':'<p class="empty">还没有审核记录。先到经营罗盘查看 ROI 异常。</p>',b('返回罗盘','home','','plain')); }
+function watchNote(){if(!canWatch()||S.view!=='home'||S.start!==36)return '';const [v]=compare(),a=metrics(29,35);return '<section class="watch"><span class="badge">观察期 · 第 36—42 天</span><b>处置已记录</b><span>同筛选范围：ROI '+N(a.roi,2)+' → '+N(v.roi,2)+' · 后两天归因暂估 · 改善不等于证实单一原因。</span>'+b('回看审核记录','history','','plain')+'</section>'}
 function dialogFor(){
  if(!S.review)return '';
  const material=S.path==='material';
- return '<dialog id="review-dialog" aria-labelledby="review-title"><div class="eyebrow">REVIEW / 人工审核</div><h2 id="review-title" style="margin:8px 0 10px">'+(material?'确认模拟处置':'记录调查决定')+'</h2><p>'+(material?'拟停用 P01 的 M01 素材，保留其他计划和素材。审核后解锁 7 天样本观察。':'没有足够证据支持处置。可保留本次范围并要求补查。')+'</p><p class="svg-hint">仅演示，不影响账户和预算。</p><div class="buttons">'+(material?b('批准模拟处置','decide','approved','primary'):'')+b('驳回','decide','rejected')+b('要求补查','decide','more')+b('取消','cancelReview','','plain')+'</div></dialog>';
+ return '<dialog id="review-dialog" aria-labelledby="review-title"><div class="eyebrow">REVIEW / 人工审核</div><h2 id="review-title" style="margin:8px 0 10px">'+(material?'确认模拟处置':'记录调查决定')+'</h2><p>'+(material?'拟停用主要增投组中的进阶音频口播，保留其他计划和素材。审核后解锁 7 天样本观察。':'没有足够证据支持处置。可保留本次范围并要求补查。')+'</p><p class="svg-hint">仅演示，不影响账户和预算。</p><div class="buttons">'+(material?b('批准模拟处置','decide','approved','primary'):'')+b('驳回','decide','rejected')+b('要求补查','decide','more')+b('取消','cancelReview','','plain')+'</div></dialog>';
 }
 function restoreDOM(){
  for(const [id,v] of [['period',S.start+':'+S.end],['channel',S.c],['sku',S.sku]]){const e=document.getElementById(id);if(e)e.value=v;}

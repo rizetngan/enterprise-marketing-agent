@@ -22,11 +22,11 @@ function v3DimensionData(id){
  const cur=metrics(S.start,S.end),pre=metrics(...bounds()),delta=change(cur.roi,pre.roi);
  if(id==='ads'){
   const plans=financialRows('delta'),top=plans[0],active=ads(S.start,S.end);
-  return {name:'投放链路',sub:'计划、素材与广告归因',state:'异常关注',alert:true,metric:N(cur.roi,2)+' ROI',metrics:[['投放花费',money(cur.sp)],['归因成交额',money(cur.gmv)]],facts:[['投放计划',D.plans.length+' 个'],['关联素材',D.materials.length+' 条'],['花费变化',pct(change(cur.sp,pre.sp))],['ROI 变化',pct(delta)]],chips:[{label:'计划 P01',action:'plan:P01'},{label:'素材 M01',action:'material:M01'}],insight:'花费增幅 '+pct(change(cur.sp,pre.sp))+'，ROI '+pct(delta)+'。计划增量已经定位，素材与商品版本仍需交叉核验。',action:'打开投放分析',count:'12 / 36',top:top?.id||'P01'};
+  return {name:'投放链路',sub:'计划、素材与广告归因',state:'异常关注',alert:true,metric:N(cur.roi,2)+' ROI',metrics:[['投放花费',money(cur.sp)],['归因成交额',money(cur.gmv)]],facts:[['投放计划',D.plans.length+' 个'],['关联素材',D.materials.length+' 条'],['花费变化',pct(change(cur.sp,pre.sp))],['ROI 变化',pct(delta)]],chips:[{label:'主要增投组',action:'plan:P01'},{label:'进阶音频口播',action:'material:M01'}],insight:'花费增幅 '+pct(change(cur.sp,pre.sp))+'，ROI '+pct(delta)+'。计划增量已经定位，素材与商品版本仍需交叉核验。',action:'打开投放分析',count:'12 / 36',top:top?.id||'P01'};
  }
  if(id==='product'){
   const versions=D.versions.filter(v=>v.day>=S.start&&v.day<=S.end);
-  return {name:'商品体系',sub:'SKU、商品详情与权益版本',state:'版本变更',alert:true,metric:D.skus.length+' 个 SKU',metrics:[['版本记录',D.versions.length+' 条'],['当前变更',versions.length+' 条']],facts:[['商品范围',D.skus.length+' 个 SKU'],['版本记录',D.versions.length+' 条'],['异常期变更',versions.length+' 条'],['重点商品','SKU-042 / SKU-209']],chips:[{label:'SKU-042 · V02',action:'sku:SKU-042'},{label:'SKU-209 · V02',action:'sku:SKU-209'}],insight:'SKU-042 的商品权益由「进阶音频 + 基础练习」调整为「基础练习」；SKU-209 保留音频权益，但新版详情页首屏缺少领取说明。',action:'查看商品关联分析',count:'6 / 4'};
+  return {name:'商品体系',sub:'SKU、商品详情与权益版本',state:'版本变更',alert:true,metric:D.skus.length+' 个 SKU',metrics:[['版本记录',D.versions.length+' 条'],['当前变更',versions.length+' 条']],facts:[['商品范围',D.skus.length+' 个 SKU'],['版本记录',D.versions.length+' 条'],['异常期变更',versions.length+' 条'],['重点商品','英语同步训练套装 / 听力精练套装']],chips:[{label:'英语同步训练套装 · 第二版权益',action:'sku:SKU-042'},{label:'听力精练套装 · 第二版权益',action:'sku:SKU-209'}],insight:'英语同步训练套装的商品权益由「进阶音频 + 基础练习」调整为「基础练习」；听力精练套装保留音频权益，但新版详情页首屏缺少领取说明。',action:'查看商品关联分析',count:'6 / 4'};
  }
  if(id==='channel'){
   const totals=v3ChannelTotals();
@@ -37,7 +37,7 @@ function v3DimensionData(id){
  }
  if(id==='inventory'){
   const rows=D.inventory.filter(r=>r.day===S.end&&(S.sku==='all'||r.sku===S.sku)).map(r=>({...r,cover:ratio(r.units,r.rate)})).sort((a,b)=>a.cover-b.cover),low=rows[0];
-  return {name:'库存履约',sub:'可售库存、日销与预计到货',state:'库存风险',alert:!!low&&low.cover<6,metric:low?N(low.cover,1)+' 天可售':'暂无数据',metrics:[['库存 SKU',rows.length+' 个'],['最短覆盖',low?N(low.cover,1)+' 天':'—']],facts:[['风险商品',low?name(D.skus,low.sku):'—'],['当前可售',low?N(low.units)+' 件':'—'],['预计到货',low?'第 '+low.eta+' 天':'—'],['覆盖缺口',low?N(Math.max(0,low.eta-S.end-low.cover),1)+' 天':'—']],chips:[{label:'SKU-118 · 3.2 天',action:'inventory:SKU-118'},{label:'库存明细',action:'inventory:all'}],insight:low?'当前最低库存覆盖为 '+N(low.cover,1)+' 天，预计第 '+low.eta+' 天到货。按日均销量计算，存在到货前覆盖缺口。':'当前筛选范围没有库存样本。',action:'打开库存风险',count:'6 SKU'};
+  return {name:'库存履约',sub:'可售库存、日销与预计到货',state:'库存风险',alert:!!low&&low.cover<6,metric:low?N(low.cover,1)+' 天可售':'暂无数据',metrics:[['库存 SKU',rows.length+' 个'],['最短覆盖',low?N(low.cover,1)+' 天':'暂无记录']],facts:[['风险商品',low?name(D.skus,low.sku):'暂无记录'],['当前可售',low?N(low.units)+' 件':'暂无记录'],['预计到货',low?'第 '+low.eta+' 天':'暂无记录'],['覆盖缺口',low?N(Math.max(0,low.eta-S.end-low.cover),1)+' 天':'暂无记录']],chips:[{label:'词汇闯关卡 · 3.2 天',action:'inventory:SKU-118'},{label:'库存明细',action:'inventory:all'}],insight:low?'当前最低库存覆盖为 '+N(low.cover,1)+' 天，预计第 '+low.eta+' 天到货。按日均销量计算，存在到货前覆盖缺口。':'当前筛选范围没有库存样本。',action:'打开库存风险',count:'6 SKU'};
  }
  const tickets=D.tickets.filter(t=>t.day>=S.start&&t.day<=S.end&&(S.sku==='all'||t.sku===S.sku)),ticketCount=tickets.reduce((a,t)=>a+t.count,0),crm=v3ChannelTotals().crm;
  return {name:'用户服务',sub:'咨询反馈、企微触达与会员激活',state:'服务信号',alert:ticketCount>0,metric:N(ticketCount)+' 次咨询',metrics:[['咨询记录',tickets.length+' 条'],['CRM 活动内首购',N(crm)]],facts:[['咨询主题',tickets[0]?.kind||'暂无记录'],['咨询数量',N(ticketCount)+' 次'],['服务样本',tickets.length+' 天'],['会员样本',typeof INV_MEMBER_RECORDS!=='undefined'?INV_MEMBER_RECORDS.length+' 条':'25 条']],chips:[{label:'音频领取咨询',action:'service:tickets'},{label:'企微／CRM',action:'source:crm'}],insight:'咨询记录集中在商品使用与权益领取问题。CRM 触达、服务咨询和平台支付分开记录，不能将触达直接视为成交来源。',action:'打开用户服务线索',count:'CRM'};
