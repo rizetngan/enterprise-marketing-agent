@@ -34,7 +34,7 @@ const INV_MEMBER_RECORDS = [
 
 const INV_MEMBER_NODES = [
  {id:'funnel',x:24,y:30,w:270,h:78,tag:'01 · 确定性漏斗',title:'订单 → 兑换 → 首次学习',meta:'25 条脱敏样本',kind:'source'},
- {id:'inactive',x:406,y:30,w:270,h:78,tag:'02 · 未激活切片',title:'筛选 7 日内未首学样本',meta:'activated === false',kind:'signal'},
+ {id:'inactive',x:406,y:30,w:270,h:78,tag:'02 · 未激活切片',title:'筛选 7 日内未首学样本',meta:'未完成首次学习',kind:'signal'},
  {id:'redeem',x:24,y:230,w:270,h:82,tag:'03A · 客服归类',title:'兑换码入口与绑定卡点',meta:'5 条样本',kind:'evidence'},
  {id:'onboard',x:406,y:230,w:270,h:82,tag:'03B · 客服归类',title:'首次进课引导断层',meta:'2 条样本',kind:'evidence'},
  {id:'gate',x:205,y:470,w:290,h:76,tag:'05 · WAITPOINT',title:'人工签批：改写入口与首学引导',meta:'等待负责人决策',kind:'gate',isGate:true}
@@ -112,11 +112,11 @@ const invCampaignModel = () => {
  const materialMismatch=a.mode==='material'&&!!bad;
  const nodes=[
   {id:'trigger',x:225,y:18,w:250,h:72,tag:'01 · 异常信号',title:'投放与后端转化背离',meta:'经营监控 · '+rangeName(S.start,S.end),kind:'signal'},
-  {id:'plan',x:18,y:150,w:282,h:78,tag:'02A · 计划核查',title:'计划日志 · '+(chosen?.id||S.runPlan||'当前计划'),meta:'预算、定向与花费变化 · '+(chosen?.id||S.runPlan||'当前计划'),kind:'business'},
-  {id:'creative',x:400,y:150,w:282,h:78,tag:'02B · 素材核查',title:bad?'素材抽检 · '+bad.id:'抽检口播卖点与落地页',meta:bad?asset(bad.id)+' · 已抽检':'等待素材核查',kind:'business'},
-  {id:'budget',x:18,y:294,w:282,h:78,tag:'SOURCE · 投放日志',title:'花费增量 '+(Number.isFinite(delta)?money(delta):'待核算'),meta:a.mainKeys?.length?a.mainKeys.slice(0,2).join(' / '):'暂无原始记录',kind:'evidence'},
-  {id:'version',x:400,y:294,w:282,h:78,tag:'SOURCE · 商品中心',title:version?'商品权益版本 · '+bad.version:'商品权益版本对照',meta:version?bad.sku+' · '+version.benefit:'当前没有已确认的版本错配',kind:'evidence'},
-  {id:'cross',x:200,y:432,w:300,h:78,tag:'04 · 交叉验证',title:materialMismatch?'素材承诺与商品权益交叉验证':'归因完整性与对照核查',meta:ref?'对照素材 '+ref.id+' · '+(a.refROI==null?'ROI 待计算':N(a.refROI,2)):'尚无直接对照素材',kind:'diagnosis'},
+  {id:'plan',x:18,y:150,w:282,h:78,tag:'02A · 计划核查',title:'计划日志 · '+((chosen?.id||S.runPlan)==='P01'?'主要增投组':(chosen?.id||S.runPlan)==='P02'?'正常对照组':name(D.skus,D.plans.find(p=>p.id===(chosen?.id||S.runPlan))?.sku)),meta:'预算、定向与花费变化',kind:'business'},
+  {id:'creative',x:400,y:150,w:282,h:78,tag:'02B · 素材核查',title:bad?'素材抽检 · '+(bad.id==='M01'?'进阶音频口播':bad.type.split(' · ')[0]):'抽检口播卖点与落地页',meta:bad?asset(bad.id)+' · 已抽检':'等待素材核查',kind:'business'},
+  {id:'budget',x:18,y:294,w:282,h:78,tag:'SOURCE · 投放日志',title:'花费增量 '+(Number.isFinite(delta)?money(delta):'待核算'),meta:a.mainKeys?.length?'已关联投放原始记录':'暂无原始记录',kind:'evidence'},
+  {id:'version',x:400,y:294,w:282,h:78,tag:'SOURCE · 商品中心',title:version?'商品权益版本 · '+bad.version:'商品权益版本对照',meta:version?name(D.skus,bad.sku)+' · '+version.benefit:'当前没有已确认的版本错配',kind:'evidence'},
+  {id:'cross',x:200,y:432,w:300,h:78,tag:'04 · 交叉验证',title:materialMismatch?'素材承诺与商品权益交叉验证':'归因完整性与对照核查',meta:ref?'同商品对照 · '+(a.refROI==null?'ROI 待计算':N(a.refROI,2)):'尚无直接对照素材',kind:'diagnosis'},
   {id:'gate',x:200,y:550,w:300,h:70,tag:'05 · WAITPOINT',title:'人工签批 · 处置建议',meta:approved?'已批准并归档':'等待负责人决策',kind:'gate',isGate:true}
  ];
  const edges=[
@@ -252,15 +252,44 @@ function invLeftColumn(model,g){
   '<section class="inv-subsection"><div class="inv-subhead"><strong>排除项与边界</strong></div><ul class="inv-exclusions">'+model.exclusions.map(x=>'<li class="'+(x.ok?'is-ok':'is-pending')+'"><span>'+(x.ok?'✓':'!')+'</span>'+invEsc(x.text)+'</li>').join('')+'</ul></section>'+
   '<section class="inv-subsection"><div class="inv-subhead"><strong>拟处置动作</strong><small>WAITPOINT</small></div>'+invActionMarkup(model)+'</section></aside>';
 }
-function invNodePath(a,b){
- const sameRow=Math.abs(a.y-b.y)<24;
- const sx=sameRow?a.x+a.w:a.x+a.w/2, sy=sameRow?a.y+a.h/2:a.y+a.h;
- const ex=sameRow?b.x:b.x+b.w/2, ey=sameRow?b.y+b.h/2:b.y;
- return sameRow?'M '+sx+' '+sy+' C '+(sx+40)+' '+sy+', '+(ex-40)+' '+ey+', '+(ex-6)+' '+ey:
-  'M '+sx+' '+sy+' C '+sx+' '+(sy+Math.max(24,(ey-sy)*.46))+', '+ex+' '+(ey-Math.max(24,(ey-sy)*.46))+', '+ex+' '+(ey-6);
+function invSvgTextLines(value,maxWidth,fontSize=14,maxLines=3){
+ const chars=Array.from(String(value??'')),lines=[];let line='',used=0;
+ const width=ch=>/[A-Z0-9]/.test(ch)?fontSize*.64:/[\u2e80-\u9fff\uf900-\ufaff]/.test(ch)?fontSize:fontSize*.56;
+ for(const ch of chars){const next=width(ch);if(line&&used+next>maxWidth){lines.push(line);line=ch;used=next;}else{line+=ch;used+=next;}}
+ if(line)lines.push(line);
+ return lines.length?lines:[''];
 }
+function invEdgeGeometry(a,b){
+ const ax=a.x+a.w/2,bx=b.x+b.w/2,sameRow=Math.abs((a.y+a.h/2)-(b.y+b.h/2))<24;
+ if(sameRow){
+  const forward=bx>=ax,sx=forward?a.x+a.w:a.x,ex=forward?b.x:b.x+b.w,sy=a.y+a.h/2,ey=b.y+b.h/2,dir=forward?1:-1,bend=Math.max(32,Math.abs(ex-sx)*.38);
+  return {d:'M '+sx+' '+sy+' C '+(sx+dir*bend)+' '+sy+', '+(ex-dir*bend)+' '+ey+', '+ex+' '+ey,x:(sx+ex)/2,y:(sy+ey)/2};
+ }
+ const forward=b.y>a.y,sx=Math.max(a.x+26,Math.min(a.x+a.w-26,bx)),ex=Math.max(b.x+26,Math.min(b.x+b.w-26,ax)),sy=forward?a.y+a.h:a.y,ey=forward?b.y:b.y+b.h,cy=(sy+ey)/2;
+ return {d:'M '+sx+' '+sy+' C '+sx+' '+cy+', '+ex+' '+cy+', '+ex+' '+ey,x:(sx+ex)/2,y:(sy+ey)/2};
+}
+function invNodePath(a,b){return invEdgeGeometry(a,b).d;}
 function invGraphMarkup(model,g){
- const nodeMap=new Map(model.nodes.map(n=>[n.id,n]));
+ const viewportWidth=window.innerWidth||1440,mobile=viewportWidth<=760,compact=!mobile&&viewportWidth<=1450;
+ const graphWidth=mobile?(viewportWidth<=360?320:360):compact?500:700;
+ const nodeWidth=mobile?graphWidth-48:compact?208:0;
+ const titleFont=mobile||compact?14.5:15,metaFont=mobile||compact?10.5:11.5;
+ const nodes=model.nodes.map(n=>{
+  const w=mobile||compact?nodeWidth:n.w;
+  const titleLines=invSvgTextLines(n.title,w-36,titleFont,3),metaLines=invSvgTextLines(n.meta||'',w-36,metaFont,2);
+  const h=mobile||compact?Math.max(54,26+titleLines.length*16+metaLines.length*12):Math.max(88,44+titleLines.length*18+metaLines.length*14);
+  return {...n,w,h,titleLines,metaLines,tagY:mobile||compact?15:23,titleY:mobile||compact?33:48,titleGap:mobile||compact?16:18,metaBottom:mobile||compact?7:10,metaGap:mobile||compact?12:14,dotY:mobile||compact?13:19};
+ });
+ let layoutHeight=0;
+ if(mobile){
+  let y=8;for(const n of nodes){n.x=24;n.y=y;y+=n.h+22;}layoutHeight=y-14;
+ }else if(compact){
+  const ranks=new Map(nodes.map(n=>[n.id,0]));
+  for(let pass=0;pass<nodes.length;pass++)for(const e of model.edges){if(!ranks.has(e.from)||!ranks.has(e.to))continue;ranks.set(e.to,Math.max(ranks.get(e.to),ranks.get(e.from)+1));}
+  const levels=new Map();for(const n of nodes){const rank=ranks.get(n.id)||0;if(!levels.has(rank))levels.set(rank,[]);levels.get(rank).push(n);}
+  let y=8;for(const [,items] of [...levels.entries()].sort((a,b)=>a[0]-b[0])){const rowH=Math.max(...items.map(n=>n.h));items.forEach((n,i)=>{n.x=items.length===1?140:items.length===2?(i===0?10:270):[10,140,270][i]??140;n.y=y;});y+=rowH+16;}layoutHeight=y-8;
+ }else layoutHeight=Math.max(660,...nodes.map(n=>n.y+n.h+18));
+ const nodeMap=new Map(nodes.map(n=>[n.id,n]));
  const linked=new Set();
  if(g.selectedNodeId){
   linked.add(g.selectedNodeId);
@@ -269,34 +298,48 @@ function invGraphMarkup(model,g){
   const claim=model.claims.find(c=>c.id===g.activeClaimId);(claim?.nodes||[]).forEach(id=>linked.add(id));
  }
  const zoom=Math.max(85,Math.min(120,g.zoom||100))/100;
+ const graphHeight=mobile?Math.max(390,layoutHeight):compact?Math.max(300,layoutHeight):layoutHeight;
  let svg='<defs><pattern id="inv-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#d9ddd3"/></pattern>'+
   '<marker id="inv-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9Z" fill="#9eac9f"/></marker>'+
   '<marker id="inv-arrow-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9Z" fill="#c28b45"/></marker></defs>'+
-  '<rect width="700" height="650" fill="url(#inv-dots)" opacity=".55"/>';
+  '<rect width="'+graphWidth+'" height="'+graphHeight+'" fill="url(#inv-dots)" opacity=".55"/>';
  for(const e of model.edges){
   const a=nodeMap.get(e.from),b=nodeMap.get(e.to);if(!a||!b)continue;
   let hot=linked.has(e.from)&&linked.has(e.to);
   if(!g.selectedNodeId&&g.activeClaimId==='c3')hot=model.kind==='member'?e.to==='gate':e.to==='cross'||e.to==='gate';
   const dim=linked.size>0&&!(linked.has(e.from)&&linked.has(e.to));
-  const d=invNodePath(a,b),mx=(a.x+a.w/2+b.x+b.w/2)/2,my=(a.y+a.h+b.y)/2;
-  svg+='<g class="inv-edge '+(hot?'is-hot':'')+(dim?' is-dim':'')+(e.pending?' is-pending':'')+'"><path d="'+d+'" marker-end="url(#'+(hot?'inv-arrow-hot':'inv-arrow')+')"/>'+
-   (e.label?'<text x="'+mx+'" y="'+(my-5)+'">'+invEsc(e.label)+'</text>':'')+'</g>';
+  let geo=invEdgeGeometry(a,b);
+  const between=nodes.some(n=>n.id!==a.id&&n.id!==b.id&&n.y>=a.y+a.h-1&&n.y+n.h<=b.y+1);
+  if(mobile&&between){
+   const useRight=model.edges.indexOf(e)%2===0,lane=useRight?graphWidth-8:8,ax=useRight?a.x+a.w:a.x,bx=useRight?b.x+b.w:b.x,ay=a.y+a.h/2,by=b.y+b.h/2;
+   geo={d:'M '+ax+' '+ay+' H '+lane+' V '+by+' H '+bx,x:lane,y:(ay+by)/2};
+  }else if(!mobile&&between&&b.y-a.y>1.6*(a.h+16)){
+   const sameSide=(a.x+a.w/2)<graphWidth/2,lane=sameSide?Math.max(5,Math.min(a.x,b.x)-7):Math.min(graphWidth-5,Math.max(a.x+a.w,b.x+b.w)+7),ax=sameSide?a.x:a.x+a.w,bx=sameSide?b.x:b.x+b.w,ay=a.y+a.h/2,by=b.y+b.h/2;
+   geo={d:'M '+ax+' '+ay+' H '+lane+' V '+by+' H '+bx,x:lane+(sameSide?42:-42),y:(ay+by)/2};
+  }
+  const label=String(e.label||''),labelWidth=Math.max(36,Math.min(compact||mobile?72:82,Array.from(label).reduce((sum,ch)=>sum+(/[\u2e80-\u9fff\uf900-\ufaff]/.test(ch)?(compact||mobile?10.5:11.5):6.5),0)+12));
+  const labelHeight=compact?14:20;
+  svg+='<g class="inv-edge '+(hot?'is-hot':'')+(dim?' is-dim':'')+(e.pending?' is-pending':'')+'"><path data-from="'+e.from+'" data-to="'+e.to+'" d="'+geo.d+'" marker-end="url(#'+(hot?'inv-arrow-hot':'inv-arrow')+')"/>'+
+   (!mobile&&label?'<g class="inv-edge-label '+(compact?'is-compact':'')+'"><rect x="'+(geo.x-labelWidth/2)+'" y="'+(geo.y-labelHeight/2)+'" width="'+labelWidth+'" height="'+labelHeight+'" rx="5"/><text x="'+geo.x+'" y="'+(geo.y+3.5)+'">'+invEsc(label)+'</text></g>':'')+'</g>';
  }
- for(const n of model.nodes){
+ for(const n of nodes){
   const selected=g.selectedNodeId===n.id,hot=linked.has(n.id),dim=linked.size>0&&!hot;
   const gate=!!n.isGate,approved=gate&&model.approved;
   const cls='inv-node '+(gate?'is-gate ':'')+(approved?'is-approved ':'')+(selected?'is-selected ':'')+(!selected&&hot?'is-linked ':'')+(dim?'is-dim ':'')+(n.kind==='signal'?'is-signal ':'')+(n.kind==='diagnosis'?'is-diagnosis':'');
   const main=gate?'#ffffff':'#25312b',sub=gate?'#d7e7da':n.kind==='signal'?'#a56b25':'#68806f';
+  const title=n.titleLines.map((line,i)=>'<tspan x="'+(n.x+17)+'" dy="'+(i?n.titleGap:0)+'">'+invEsc(line)+'</tspan>').join('');
+  const metaStart=n.y+n.h-n.metaBottom-(n.metaLines.length-1)*n.metaGap;
+  const meta=n.metaLines.map((line,i)=>'<tspan x="'+(n.x+17)+'" dy="'+(i?n.metaGap:0)+'">'+invEsc(line)+'</tspan>').join('');
   svg+='<g class="'+cls+'" data-action="invNode" data-val="'+n.id+'" role="button" tabindex="0" aria-label="'+invEsc(n.title)+'">'+
    '<rect class="inv-node-rect" x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="9"/>'+
-   '<circle class="inv-node-dot" cx="'+(n.x+18)+'" cy="'+(n.y+20)+'" r="4"/>'+
-   '<text class="inv-node-tag" x="'+(n.x+30)+'" y="'+(n.y+24)+'" fill="'+sub+'">'+invEsc(n.tag)+'</text>'+
-   '<text class="inv-node-title" x="'+(n.x+17)+'" y="'+(n.y+49)+'" fill="'+main+'">'+invEsc(n.title)+'</text>'+
-   '<text class="inv-node-meta" x="'+(n.x+17)+'" y="'+(n.y+n.h-10)+'" fill="'+(gate?'#d8e7da':'#6c766d')+'">'+invEsc(n.meta||'')+'</text>'+
-   (gate?'<text class="inv-gate-state" x="'+(n.x+n.w-17)+'" y="'+(n.y+23)+'" text-anchor="end">'+(approved?'已批准':'待签批')+'</text>':'')+
+   '<circle class="inv-node-dot" cx="'+(n.x+18)+'" cy="'+(n.y+n.dotY)+'" r="4"/>'+
+   '<text class="inv-node-tag" x="'+(n.x+30)+'" y="'+(n.y+n.tagY)+'" fill="'+sub+'">'+invEsc(n.tag)+'</text>'+
+   '<text class="inv-node-title" x="'+(n.x+17)+'" y="'+(n.y+n.titleY)+'" fill="'+main+'">'+title+'</text>'+
+   '<text class="inv-node-meta" x="'+(n.x+17)+'" y="'+metaStart+'" fill="'+(gate?'#d8e7da':'#6c766d')+'">'+meta+'</text>'+
+   (gate?'<text class="inv-gate-state" x="'+(n.x+n.w-17)+'" y="'+(n.y+n.tagY)+'" text-anchor="end">'+(approved?'已批准':'待签批')+'</text>':'')+
    '</g>';
  }
- return '<div class="inv-graph-stage"><div class="inv-svg-wrap" style="--inv-zoom:'+zoom+'"><svg id="invGraphSvg" class="inv-graph-svg" viewBox="0 0 700 650" role="group" aria-label="可交互证据关系图">'+svg+'</svg></div></div>';
+ return '<div class="inv-graph-stage"><div class="inv-svg-wrap" style="--inv-zoom:'+zoom+'"><svg id="invGraphSvg" class="inv-graph-svg '+(mobile?'is-mobile':compact?'is-compact':'is-wide')+'" viewBox="0 0 '+graphWidth+' '+graphHeight+'" role="group" aria-label="可交互证据关系图">'+svg+'</svg></div></div>';
 }
 function invVisibleEvidence(model,g){
  let rows=model.evidence.slice();
@@ -318,16 +361,16 @@ function invEvidenceRow(e,g,model){
  const active=invPreferredEvidence(model,g)?.id===e.id;
  if(model.kind==='member'){
   const r=e.member;
-  return '<button class="inv-evidence-row inv-member-row '+(active?'is-selected':'')+'" data-action="invEvidence" data-val="'+e.id+'"><span class="inv-evidence-icon">'+(r.activated?'✓':'!')+'</span><span class="inv-evidence-copy"><strong>'+e.id+' · '+invEsc(r.step)+'</strong><small>'+invEsc(r.channel)+' · '+invEsc(r.ticket)+'</small></span><span class="inv-evidence-status '+(e.status==='pending'?'is-pending':e.status==='support'?'is-support':'')+'">'+(r.activated?'已激活':r.blocker==='timing'?'自然延迟':r.blocker==='redeem'?'兑换码':'首学引导')+'</span></button>';
+  return '<button class="inv-evidence-row inv-member-row '+(active?'is-selected':'')+'" data-action="invEvidence" data-val="'+e.id+'"><span class="inv-evidence-icon">'+(r.activated?'✓':'!')+'</span><span class="inv-evidence-copy"><strong>'+invEsc(r.step)+'</strong><small>'+invEsc(r.channel)+' · '+invEsc(r.ticket)+'</small></span><span class="inv-evidence-status '+(e.status==='pending'?'is-pending':e.status==='support'?'is-support':'')+'">'+(r.activated?'已激活':r.blocker==='timing'?'自然延迟':r.blocker==='redeem'?'兑换码':'首学引导')+'</span></button>';
  }
- return '<button class="inv-evidence-row '+(active?'is-selected':'')+'" data-action="invEvidence" data-val="'+e.id+'"><span class="inv-evidence-icon">'+({support:'▣',pending:'◷',normal:'✓'}[e.status]||'▣')+'</span><span class="inv-evidence-copy"><strong>'+invEsc(e.title)+'</strong><small>'+invEsc(e.source)+' · '+invEsc(e.record)+'</small></span><span class="inv-evidence-status '+(e.status==='pending'?'is-pending':'is-support')+'">'+(e.status==='pending'?'待核验':'已关联')+'</span><span class="inv-evidence-arrow">›</span></button>';
+ return '<button class="inv-evidence-row '+(active?'is-selected':'')+'" data-action="invEvidence" data-val="'+e.id+'"><span class="inv-evidence-icon">'+({support:'▣',pending:'◷',normal:'✓'}[e.status]||'▣')+'</span><span class="inv-evidence-copy"><strong>'+invEsc(e.title)+'</strong><small>'+invEsc(e.source)+' · '+(e.status==='pending'?'待核验记录':'原始记录已关联')+'</small></span><span class="inv-evidence-status '+(e.status==='pending'?'is-pending':'is-support')+'">'+(e.status==='pending'?'待核验':'已关联')+'</span><span class="inv-evidence-arrow">›</span></button>';
 }
 function invSelectedEvidence(model,g){
  const e=invPreferredEvidence(model,g);
  if(!e)return '<div class="inv-evidence-empty">当前筛选没有匹配的证据记录。</div>';
  const isMember=!!e.member;
- return '<section class="inv-evidence-detail"><div class="inv-detail-title"><div><small>SELECTED EVIDENCE · '+invEsc(e.id)+'</small><strong>'+invEsc(isMember?e.member.id+' · '+e.member.step:e.title)+'</strong></div><span class="inv-detail-status '+(e.status==='pending'?'is-pending':'')+'">'+(e.status==='pending'?'待核验':e.status==='normal'?'正常样本':'已关联')+'</span></div>'+
-  '<div class="inv-detail-meta"><span>来源</span><b>'+invEsc(isMember?e.member.channel:e.source)+'</b><span>关联节点</span><b>'+invEsc(e.node)+'</b></div>'+
+ return '<section class="inv-evidence-detail"><div class="inv-detail-title"><div><small>SELECTED EVIDENCE'+'</small><strong>'+invEsc(isMember?e.member.step:e.title)+'</strong></div><span class="inv-detail-status '+(e.status==='pending'?'is-pending':'')+'">'+(e.status==='pending'?'待核验':e.status==='normal'?'正常样本':'已关联')+'</span></div>'+
+  '<div class="inv-detail-meta"><span>来源</span><b>'+invEsc(isMember?e.member.channel:e.source)+'</b><span>关联节点</span><b>'+invEsc(model.nodes.find(n=>n.id===e.node)?.title||'调查节点')+'</b></div>'+
   '<p>'+invEsc(e.detail)+'</p>'+
   '<details class="inv-raw-record" '+(g.rawOpen?'open':'')+'><summary>查看原始记录</summary><code>'+invEsc(isMember?e.member.id:e.record)+'</code><span>'+invEsc(e.source||'样本记录')+'</span></details></section>';
 }
@@ -405,23 +448,30 @@ function invCaseOptions(){
   '</select>';
 }
 function invPageTitle(model){
- const route=model.kind==='member'?'会员激活':model.kind==='channel'?'多源渠道':'投放异常';
- return '<div class="page-title inv-page-title"><div class="inv-topline"><div class="inv-breadcrumb"><span class="inv-brand-mark">M</span><strong>MARKETING AGENT</strong><i></i><span>调查工作台</span><b>/</b><span>'+route+'</span></div><div class="inv-top-actions"><button data-action="invExport" title="导出调查档案">⇧ <span>导出档案</span></button><button data-action="invReset" title="重置本轮选择或签批">↻</button><button data-action="invHelp" title="查看调查工作台说明">?</button><span class="inv-avatar">M</span></div></div>'+
-  '<div class="inv-heading-row"><div class="inv-heading-copy"><h1>'+invEsc(model.title)+' <span class="inv-status '+(model.approved?'is-approved':S.view==='review'?'is-review':'')+'">'+invEsc(model.headerStatus||model.status)+'</span></h1><p>'+invEsc(model.subtitle)+' · 调查档案 '+invEsc(model.caseId)+'</p></div><div class="inv-scope-box"><span>'+invEsc(model.scope)+'</span>'+invCaseOptions()+'</div></div></div>';
+ return '<div class="page-title inv-page-title"><div class="inv-heading-row"><div class="inv-heading-copy"><h1>'+invEsc(model.title)+' <span class="inv-status '+(model.approved?'is-approved':S.view==='review'?'is-review':'')+'">'+invEsc(model.headerStatus||model.status)+'</span></h1><p>'+invEsc(model.subtitle)+'</p></div><div class="inv-scope-box"><span>'+invEsc(model.scope)+'</span>'+invCaseOptions()+'</div></div><div class="inv-top-actions"><button data-action="invExport" title="导出调查档案">⇧ <span>导出档案</span></button><button data-action="invReset" title="重置本轮选择或签批">↻</button><button data-action="invHelp" title="查看调查工作台说明">?</button></div></div>';
 }
 function invHelpPopover(){
  return '<div class="inv-help-popover" id="inv-help-popover" '+(S.invHelpOpen?'':'hidden')+'><strong>调查工作台</strong><p>左侧选择判断，中间查看证据关系，右侧核对原始记录。人工签批前，所有处置动作保持待执行。</p></div>';
 }
+let invMobileReviewKey=null;
 function invRenderPage(){
  const model=invModel();
- if(!model)return '<div class="page-title"><h1>调查工作台</h1></div><section class="investigation-desk"><p>当前没有可恢复的调查。先从投放分析或多源渠道启动调查。</p><button class="primary" data-action="wbNavigate" data-val="roi">打开投放分析</button></section>';
+ if(!model)return '<div class="page-title"><h1>调查中心</h1></div><section class="inv-empty-state"><p>当前没有打开的调查案件。</p><button data-action="wbNavigate" data-val="cases">查看调查中心</button></section>';
  const g=invGraphStateFor(model);
  const review=S.view==='review';
  const pageTitle=invPageTitle(model);
  const stepper=invProgress(model);
- const desk='<section class="agent-surface investigation-desk '+(review?'is-review':'')+'">'+
+ const reviewKey=(review||model.kind==='channel'&&xs().step==='review')?model.kind+'|'+model.caseId:null;
+ if(reviewKey!==invMobileReviewKey){
+  if(reviewKey)S.invMobileDeskTab='ledger';
+  else if(invMobileReviewKey)S.invMobileDeskTab='graph';
+  invMobileReviewKey=reviewKey;
+ }
+ const mobileTab=['claims','graph','ledger'].includes(S.invMobileDeskTab)?S.invMobileDeskTab:'graph';
+ const mobileTabs='<div class="inv-mobile-tabs" role="group" aria-label="调查工作台视图">'+[['claims','判断'],['graph','关系图'],['ledger','证据台账']].map(([id,label])=>'<button type="button" data-action="invMobileTab" data-val="'+id+'" aria-pressed="'+(mobileTab===id)+'">'+label+'</button>').join('')+'</div>';
+ const desk='<section class="agent-surface investigation-desk '+(review?'is-review':'')+'" data-mobile-tab="'+mobileTab+'">'+
   invLeftColumn(model,g)+invGraphColumn(model,g)+invLedger(model,g)+'</section>';
- return pageTitle+stepper+desk+invHelpPopover()+invFooter(model);
+ return pageTitle+stepper+mobileTabs+desk+invHelpPopover()+invFooter(model);
 }
 function invMemberHistory(){
  const rows=(S.invMemberDossiers||[]);
@@ -518,26 +568,39 @@ function invMemberDecision(value){
 function invMemberReturn(){S.view='agent';S.review=false;invMemberState().review=false;draw();}
 function invRoute(value){
  if(value==='roi'){
-  if(S.view!=='home')act('home');
-  act('gelDrill','roi');return true;
+  if(S.view==='home'){invBaseAct('gelDrill','roi');return true;}
+  if(['agent','review'].includes(S.view)&&S.analysis&&S.caseId)keepRun();
+  S.view='roi';S.review=false;S.jump='top';draw();return true;
  }
  if(value==='agent'){
   if(invIsMember()||invIsChannel()&&xs().run){S.view='agent';draw();return true;}
   const draft=S.drafts?.find(r=>r.caseId===S.activeDraftId)||S.drafts?.[0];
-  if(draft){act('resume',draft.caseId);invSetCase('campaign-workflow');draw();return true;}
-  if(S.analysis&&S.caseId&&!S.decision){invSetCase('campaign-workflow');S.view='agent';draw();return true;}
-  if(S.view!=='home')act('home');
-  act('gelDrill','roi');return true;
+  if(draft){invBaseAct('resume',draft.caseId);invSetCase('campaign-workflow');draw();return true;}
+  if(S.analysis&&S.caseId){invSetCase('campaign-workflow');S.view=S.decision?'result':'agent';draw();return true;}
+  S.view='agent';S.jump='top';draw();return true;
  }
  if(value==='watch'){
-  if(invIsChannel()&&xs().run){S.view='channels';act('crossWatch');return true;}
-  const approved=(S.records||[]).filter(r=>r.status==='approved').sort((a,b)=>String(b.reviewedAt||'').localeCompare(String(a.reviewedAt||'')))[0];
-  if(approved){act('recordWatch',approved.caseId);return true;}
+  const channel=typeof xs==='function'?xs():null;
+  const approvedChannel=channel?.run?.review==='approved'&&channel.run.result?.eligible?channel.run:
+   [...(channel?.saved||[])].filter(r=>r.review==='approved'&&r.result?.eligible).sort((a,b)=>String(b.reviewedAt||b.createdAt||'').localeCompare(String(a.reviewedAt||a.createdAt||'')))[0];
+  const approvedCampaign=(S.records||[]).filter(r=>r.status==='approved').sort((a,b)=>String(b.reviewedAt||'').localeCompare(String(a.reviewedAt||'')))[0];
+  const channelAt=Date.parse(approvedChannel?.reviewedAt||approvedChannel?.createdAt||0)||0;
+  const campaignAt=Date.parse(approvedCampaign?.reviewedAt||approvedCampaign?.updatedAt||0)||0;
+  if(approvedChannel&&channelAt>=campaignAt){
+   if(channel.run&&channel.run.id!==approvedChannel.id&&!channel.run.review)channel.saved=[{...channel.run,phase:channel.step},...channel.saved.filter(r=>r.id!==channel.run.id)];
+   channel.run=approvedChannel;channel.step='watch';channel.collapsed=false;
+   Object.assign(S,approvedChannel.scope||{});S.view='channels';S.jump='top';draw();return true;
+  }
+  if(approvedCampaign){
+   if(channel?.run&&!channel.run.review)channel.saved=[{...channel.run,phase:channel.step},...channel.saved.filter(r=>r.id!==channel.run.id)];
+   act('recordWatch',approvedCampaign.caseId);return true;
+  }
   if(invIsMember()&&invMemberState().approved){S.view='result';draw();return true;}
   act('history');return true;
  }
  return false;
 }
+wbRouteHandler=invRoute;
 const invBaseAgentView=agentView, invBaseReviewView=reviewView, invBaseResultView=resultView, invBaseHistoryView=historyView;
 agentView=function(){return invRenderPage();};
 reviewView=function(){return invRenderPage();};
@@ -545,7 +608,6 @@ resultView=function(){return invRenderPage();};
 historyView=function(){return invBaseHistoryView()+invMemberHistory();};
 const invBaseAct=act, invBaseDraw=draw;
 act=function(k,v=''){
- if(k==='wbNavigate'&&['roi','agent','watch'].includes(v)){invRoute(v);return;}
  if(k==='start'){
   invBaseAct(k,v);if(S.view==='agent'&&S.analysis){invSetCase('campaign-workflow');invState();draw();}return;
  }
@@ -558,6 +620,7 @@ act=function(k,v=''){
  if(invIsChannel()&&['crossWatch','crossRedo','crossResult','crossSupplement'].includes(k)){
   S.view='channels';invBaseAct(k,v);return;
  }
+ if(k==='invMobileTab'){S.invMobileDeskTab=['claims','graph','ledger'].includes(v)?v:'graph';draw();return;}
  if(k==='invClaim'){invSelectClaim(v);return;}
  if(k==='invNode'){invSelectNode(v);return;}
  if(k==='invEvidence'){invSelectEvidence(v);return;}
@@ -577,7 +640,6 @@ act=function(k,v=''){
  return invBaseAct(k,v);
 };
 draw=function(){
- document.body.classList.toggle('evidence-desk-active',['agent','review','result'].includes(S.view));
  invBaseDraw();
 };
 document.addEventListener('change',e=>{

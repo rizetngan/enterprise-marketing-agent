@@ -143,9 +143,11 @@ function agentPanel(){
 }
 function stockView(){
  const ed=Math.min(S.end,42),list=D.inventory.filter(x=>x.day===ed&&(S.sku==='all'||S.sku===x.sku)), sel=list.find(x=>x.sku===S.stockSku)||list.find(x=>x.sku==='SKU-118')||list[0];
+ const scale=Math.max(1,...list.flatMap(x=>[Number.isFinite(ratio(x.units,x.rate))?ratio(x.units,x.rate):0,Math.max(0,x.eta-ed)]));
+ const cover=x=>{const n=ratio(x.units,x.rate),arrival=Math.max(0,x.eta-ed),valid=Number.isFinite(n),gap=valid?Math.max(0,arrival-n):0,bar=valid?Math.max(0,Math.min(100,n/scale*100)):0,eta=Math.max(0,Math.min(100,arrival/scale*100));return '<div class="v32-stock-cell'+(gap>0?' is-risk':'')+'"><b>'+N(n,1)+'</b><div class="v32-stock-track" title="库存覆盖与预计到货时间"><span style="width:'+bar+'%"></span><i style="left:'+eta+'%"></i></div>'+(gap>0?'<small>预计缺口 '+N(gap,1)+' 天</small>':'')+'</div>';};
  const show=sel?stockRail(ratio(sel.units,sel.rate),Math.max(0,sel.eta-ed))+'<p class="panel-note">'+name(D.skus,sel.sku)+' · 当前 '+N(sel.units)+' 件 / 近 7 日日均 '+N(sel.rate)+' 件；补货 '+N(sel.qty)+' 件，预计 '+day(sel.eta)+' 到仓。</p>':'<p class="empty">这个筛选范围没有库存记录。请选择其他商品或时间。</p>';
  return '<div class="crumbs">'+b('← 返回经营罗盘','home','','plain')+'</div>'+hero('库存风险下钻','对照可售时间和补货预计时间，定位断档风险。','03 / INVENTORY RISK')+
- '<div class="layout">'+panel('SKU 库存与补货',day(ed)+' 快照 · 库存以 SKU 汇总，不按渠道拆分','<div class="table-wrap"><table><thead><tr><th>商品</th><th>可售量</th><th>日均销量</th><th>可售天数</th><th>到货时间</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+b(name(D.skus,x.sku),'stockSku',x.sku,'plain')+'</td><td>'+N(x.units)+'</td><td>'+N(x.rate)+'</td><td>'+N(ratio(x.units,x.rate),1)+'</td><td>'+day(x.eta)+'</td></tr>').join('')+'</tbody></table></div>')+panel('风险窗口',sel?name(D.skus,sel.sku):'当前筛选范围',show,'<span class="badge risk">预计</span>')+'</div>';
+ '<div class="layout">'+panel('SKU 库存与补货',day(ed)+' 快照 · 库存以 SKU 汇总，不按渠道拆分','<div class="table-wrap v32-stock-table"><table><thead><tr><th>商品</th><th>可售量</th><th>日均销量</th><th>可售天数 · 到货对照</th><th>到货时间</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+b(name(D.skus,x.sku),'stockSku',x.sku,'plain')+'</td><td>'+N(x.units)+'</td><td>'+N(x.rate)+'</td><td>'+cover(x)+'</td><td>'+day(x.eta)+'</td></tr>').join('')+'</tbody></table></div>')+panel('风险窗口',sel?name(D.skus,sel.sku):'当前筛选范围',show,'<span class="badge risk">预计</span>')+'</div>';
 }
 function convPlot(a,z){
  const w=560,l=56,r=535,h=157;const old=tx(...bounds()),u=sum(old,'uv')/Math.max(1,S.start-bounds()[0]),q=ratio(sum(old,'paid'),sum(old,'uv'));const es=Array.from({length:z-a+1},(_,i)=>{const d=a+i,t=tx(d,d);return {d,uv:change(sum(t,'uv'),u),cv:change(ratio(sum(t,'paid'),sum(t,'uv')),q)}});
@@ -171,12 +173,12 @@ function restoreDOM(){
  for(const [id,v] of [['period',S.start+':'+S.end],['channel',S.c],['sku',S.sku]]){const e=document.getElementById(id);if(e)e.value=v;}
  document.querySelectorAll('nav [data-action]').forEach(e=>{if((e.dataset.action==='history')===(S.view==='history'))e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');});
  document.querySelector('#historyCount').textContent=S.records.length?' '+S.records.length:'';
- const d=document.querySelector('#filter-dialog');if(d){d.addEventListener('cancel',e=>{e.preventDefault();act('closeFilter')});d.showModal();}document.querySelector('.mobile-filter').hidden=S.view==='history'||S.view==='review'||S.view==='agent'||S.view==='watch';
+ const d=document.querySelector('#filter-dialog');if(d){d.addEventListener('cancel',e=>{e.preventDefault();act('closeFilter')});d.showModal();}document.querySelector('.mobile-filter').hidden=S.view==='history'||S.view==='review'||S.view==='agent'||S.view==='watch'||S.view==='cases';
 }
 function draw(){
  if(typeof saveSession==='function')saveSession();
  const active=document.activeElement,focus=active?.dataset?.action||null,val=active?.dataset?.val||'',focusId=active?.id;
- root.innerHTML=({home,roi:roiView,agent:agentView,review:reviewView,watch:watchView,stock:stockView,cvr:conversionView,history:historyView}[S.view])()+filterFor();
+ root.innerHTML=({home,roi:roiView,product:()=>typeof productView==='function'?productView():'<section class="cc-empty-state"><p>正在载入商品分析…</p></section>',service:()=>typeof serviceView==='function'?serviceView():'<section class="cc-empty-state"><p>正在载入用户服务分析…</p></section>',agent:agentView,review:reviewView,watch:watchView,stock:stockView,cvr:conversionView,history:historyView,cases:()=>typeof caseCenterView==='function'?caseCenterView():'<section class="cc-empty-state"><p>正在载入调查中心…</p></section>'}[S.view])()+filterFor();
  restoreDOM();
  if(!S.showFilters&&focus){const same=[...root.querySelectorAll('[data-action]')].find(e=>e.dataset.action===focus&&e.dataset.val===val);same?.focus({preventScroll:true});}
  else if(!S.showFilters&&focusId)document.getElementById(focusId)?.focus({preventScroll:true});

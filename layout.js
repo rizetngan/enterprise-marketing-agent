@@ -6,9 +6,9 @@ const icon=(id)=>{
 };
 const scopeName=()=>rangeName(S.start,S.end);
 const compactTitle=(title,aside='',sub='')=>'<header class="page-title"><div class="titlecopy"><h1>'+title+'</h1>'+sub+'</div>'+aside+'</header>';
-const mainBack=(label='返回经营罗盘',action='home')=>b('<span class="backarrow">←</span> '+label,action,'','return');
+const mainBack=(label='返回经营指挥台',action='home')=>b('<span class="backarrow">←</span> '+label,action,'','return');
 const capFilters=()=>S.showFilters?'':'<div class="filters desktop-filters">'+params()+'</div>';
-const crumb=(label)=>'<nav aria-label="返回路径" class="case-crumb">'+b('经营罗盘','home','','plain')+'<span>/</span><span>'+label+'</span></nav>';
+const crumb=(label)=>'<nav aria-label="返回路径" class="case-crumb">'+b('经营指挥台','home','','plain')+'<span>/</span><span>'+label+'</span></nav>';
 const zpercent=(v,d=0)=>Number.isFinite(v)?diff(v,d)+'%':'无法计算';
 function queryContext(plan=S.plan){return '<div class="case-context" aria-label="分析范围"><span class="scope">'+scopeName()+'</span><span class="scope">'+(plan?lot(plan):S.c==='all'?'全部渠道':name(D.chans,S.c))+'</span>'+(plan&&S.c!=='all'?'<span class="scope">'+name(D.chans,S.c)+'</span>':'')+(S.sku!=='all'?'<span class="scope">'+name(D.skus,S.sku)+'</span>':'')+'</div>'}
 function gelTrend(){

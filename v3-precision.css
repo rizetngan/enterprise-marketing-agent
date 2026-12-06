@@ -1,0 +1,200 @@
+/* V3.3 · Precision Typography & Spatial Integrity
+   Canonical final layer for legibility and graph geometry.
+   Earlier files retain component fallbacks; active V3.3 values live here. */
+body.workbench-active{
+  --v33-font-display:30px;
+  --v33-font-section:18px;
+  --v33-font-card:15px;
+  --v33-font-body:14px;
+  --v33-font-secondary:12px;
+  --v33-font-micro:11px;
+  --v33-line-body:1.5;
+  --v33-line-tight:1.28;
+  --v33-font-ui:"Inter","Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  --v33-font-data:"Inter","Aptos","Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;
+}
+.workbench-active #app{
+  font-family:var(--v33-font-ui);
+  font-size:var(--v33-font-body);
+  line-height:var(--v33-line-body);
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+.workbench-active .wb-toolbar :is(h1,.page-title h1,.cross-herocopy h1){
+  letter-spacing:0;
+  font-family:var(--v33-font-ui);
+}
+.workbench-active :is(button,select,input,textarea){font-family:var(--v33-font-ui);font-size:12px;letter-spacing:0}
+.workbench-active .wb-globalbar-status,
+.workbench-active :is(.wb-breadcrumb-root,.wb-breadcrumb-current,.cc-title-sub){font-size:12px;line-height:1.4}
+.workbench-active .wb-pane :is(th,td){font-size:12px;line-height:1.45}
+.workbench-active .wb-pane :is(.svg-hint,.roi-agent-meta,.roi-agent-meta b){font-size:12px;line-height:1.5}
+
+/* Home command center */
+.workbench-active .v3m-graph-head h2{font-size:18px;line-height:1.25}
+.workbench-active .v3m-graph-head small{font-size:11px;letter-spacing:0}
+.workbench-active .v3m-graph-controls button{font-size:11.5px}
+.workbench-active .v3m-node text{font:600 12px var(--v33-font-ui);letter-spacing:0}
+.workbench-active .v3m-edge-labels text{font:600 11.5px var(--v33-font-ui);letter-spacing:0}
+.workbench-active .v3m-hub-label{font:700 18px var(--v33-font-ui)}
+.workbench-active .v3m-hub-value{font:750 24px var(--v33-font-data);font-variant-numeric:tabular-nums}
+.workbench-active .v3m-hub-value tspan{font:600 11px var(--v33-font-ui)}
+.workbench-active .v3m-hub-delta{font:700 11.5px var(--v33-font-data);font-variant-numeric:tabular-nums}
+.workbench-active .v3m-graph-legend{font-size:11px;gap:11px}
+.workbench-active .v3m-dimensions>header strong{font-size:16px}
+.workbench-active .v3m-dimension-copy strong{font-size:14px;line-height:1.3}
+.workbench-active .v3m-dimension-copy small{font-size:12px;line-height:1.4}
+.workbench-active .v3m-dimension-tail :is(em,small){font-size:11px}
+.workbench-active .v3m-inspector>header h2{font-size:17px;line-height:1.25}
+.workbench-active .v3m-inspector-tabs button{font-size:11.5px}
+.workbench-active .v3m-kpi-copy>span{font-size:12px}
+.workbench-active .v3m-kpi-value strong{font-variant-numeric:tabular-nums}
+.workbench-active .v3m-kpi-value small{font-size:12px}
+.workbench-active .v3m-phase>span :is(b,strong),.workbench-active .v3m-phase>small{font-size:11px}
+.workbench-active .v3m-time-track :is(small,span){font-size:11px}
+
+/* Case center and compact graph previews */
+.workbench-active .cc-card-heading h2{font-size:16px;line-height:1.3}
+.workbench-active .cc-eyebrow{font-size:10.5px;letter-spacing:.08em}
+.workbench-active .cc-title-sub{font-size:12px}
+.workbench-active .cc-case-copy strong{font-size:15px;line-height:1.35}
+.workbench-active .cc-case-copy small,.workbench-active .cc-case-copy em{font-size:12px;line-height:1.45}
+.workbench-active .cc-case-type,.workbench-active .cc-case-state,.workbench-active .cc-status{font-size:11.5px}
+.workbench-active .cc-source-filter{font-size:12px}
+.workbench-active .cc-kpi>span{font-size:11.5px}
+.workbench-active .cc-kpi>strong{font-size:22px;line-height:1.2}
+.workbench-active .cc-kpi>small{font-size:11.5px}
+.workbench-active .cc-spotlight-title h3{font-size:16px;line-height:1.3}
+.workbench-active .cc-spotlight-title p,.workbench-active .cc-preview-meta{font-size:12px;line-height:1.45}
+.workbench-active .cc-judgement{font-size:12px;line-height:1.55}
+.workbench-active .cc-spotlight-foot,.workbench-active .cc-preview-stats{font-size:11px}
+.workbench-active .cc-open-case{font-size:12px}
+.workbench-active .cc-case-preview h3{font-size:18px;line-height:1.3}
+.workbench-active .cc-case-preview .cc-judgement{font-size:13px}
+.workbench-active .cc-mini-graph{display:block;width:100%;height:auto;max-height:none;min-height:0;overflow:visible}
+.workbench-active .cc-mini-edge{fill:none;stroke:#aebcaf;stroke-width:1.6;opacity:.95;stroke-linecap:round}
+.workbench-active .cc-mini-edge.is-pending{stroke:#c18a43;stroke-dasharray:5 4}
+.workbench-active .cc-mini-node{cursor:pointer;outline:none}
+.workbench-active .cc-mini-node rect{stroke-width:1.25}
+.workbench-active .cc-mini-node text{fill:#899388;font:500 11px var(--v33-font-ui);letter-spacing:0}
+.workbench-active .cc-mini-node .cc-mini-title{fill:#344239;font:650 14.5px var(--v33-font-ui);letter-spacing:0}
+.workbench-active .cc-mini-node.is-gate text,.workbench-active .cc-mini-node.is-gate .cc-mini-title{fill:#f5f6ec}
+.workbench-active .cc-mini-node:focus-visible rect{stroke:#b87936;stroke-width:2}
+
+/* Investigation graph */
+.workbench-active .inv-heading-copy h1{letter-spacing:0}
+.workbench-active .inv-heading-copy p{font-size:12px;line-height:1.45}
+.workbench-active .inv-status{font-size:11.5px}
+.workbench-active .inv-scope-box,.workbench-active .inv-scope-box select{font-size:12px}
+.workbench-active .inv-step,.workbench-active .inv-progress .inv-step>span:last-child{font-size:12px;letter-spacing:0}
+.workbench-active .inv-claim-copy strong{font-size:14px;line-height:1.4}
+.workbench-active .inv-claim-copy small{font-size:12px;line-height:1.45}
+.workbench-active .inv-claim-status{font-size:11px}
+.workbench-active .inv-subhead{font-size:13px}
+.workbench-active .inv-current-judgement p{font-size:12px;line-height:1.55}
+.workbench-active .inv-metric-pair small,.workbench-active .inv-metric-pair span{font-size:11.5px}
+.workbench-active .inv-exclusions li,.workbench-active .inv-action-checks label{font-size:12px;line-height:1.5}
+.workbench-active .inv-graph-tools button{font-size:11.5px}
+.workbench-active .inv-graph-tools button:nth-child(2){font-size:11px}
+.workbench-active .inv-graph-tools span{font-size:11px}
+.workbench-active .inv-graph-stage{overflow:auto}
+.workbench-active .inv-svg-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0}
+.workbench-active .inv-graph-svg{display:block;width:auto;height:100%;max-width:100%;max-height:100%;min-height:0;overflow:visible}
+.workbench-active .inv-edge path{stroke-width:1.8;stroke-linecap:round}
+.workbench-active .inv-edge.is-hot path{stroke-width:2.5}
+.workbench-active .inv-edge-label rect{fill:#fffaf1;stroke:#e3e3d8;stroke-width:1}
+.workbench-active .inv-edge-label text{fill:#68766a;font:600 11px var(--v33-font-ui);text-anchor:middle;letter-spacing:0}
+.workbench-active .inv-edge.is-hot .inv-edge-label text{fill:#9b672d}
+.workbench-active .inv-node-tag{font:600 11.5px var(--v33-font-ui);letter-spacing:0}
+.workbench-active .inv-node-title{font:700 15px var(--v33-font-ui);letter-spacing:0}
+.workbench-active .inv-node-meta{font:500 11.5px var(--v33-font-data);letter-spacing:0}
+.workbench-active .inv-graph-svg.is-compact .inv-node-title,.workbench-active .inv-graph-svg.is-mobile .inv-node-title{font-size:14.5px}
+.workbench-active .inv-graph-svg.is-compact .inv-node-tag,.workbench-active .inv-graph-svg.is-mobile .inv-node-tag{font-size:11px}
+.workbench-active .inv-graph-svg.is-compact .inv-node-meta,.workbench-active .inv-graph-svg.is-mobile .inv-node-meta{font-size:10.5px}
+.workbench-active .inv-graph-svg.is-compact .inv-gate-state,.workbench-active .inv-graph-svg.is-mobile .inv-gate-state{font-size:11px}
+.workbench-active .inv-edge-label.is-compact text{font-size:10.5px}
+.workbench-active .inv-gate-state{font:650 11.5px var(--v33-font-ui)}
+.workbench-active .inv-graph-caption{font-size:11px;line-height:1.45}
+.workbench-active .inv-legend{font-size:11px;gap:10px}
+.workbench-active .inv-evidence-filters button{font-size:11.5px}
+.workbench-active .inv-search input{font-size:12px}
+.workbench-active .inv-evidence-copy strong{font-size:12.5px;line-height:1.35}
+.workbench-active .inv-evidence-copy small{font-size:11.5px;line-height:1.35}
+.workbench-active .inv-evidence-status,.workbench-active .inv-detail-status{font-size:11px}
+.workbench-active .inv-detail-title strong{font-size:13px;line-height:1.4}
+.workbench-active .inv-detail-meta{font-size:11px;line-height:1.4}
+.workbench-active .inv-evidence-detail>p{font-size:12px;line-height:1.55}
+.workbench-active .inv-raw-record summary,.workbench-active .inv-raw-record span{font-size:11px}
+.workbench-active .inv-review-panel p{font-size:11.5px;line-height:1.5}
+.workbench-active .inv-review-options label{font-size:11.5px}
+.workbench-active .inv-footer-state strong{font-size:12px}
+.workbench-active .inv-footer-state>span:last-child{font-size:11px}
+.workbench-active .inv-top-actions button{font-size:12px}
+
+/* Existing chart SVGs scale their own coordinate systems; do not override their
+   source-unit font sizes here. Their rendered screen size is checked in QA. */
+@media(max-width:760px){
+ .workbench-active .inv-svg-wrap{height:auto}
+ .workbench-active .inv-graph-svg{width:100%;height:auto;min-height:390px;max-height:none}
+ .workbench-active .inv-graph-caption{font-size:11px}
+ .workbench-active .inv-legend{font-size:10.5px}
+ .workbench-active .inv-node-title{font-size:15px}
+ .workbench-active .inv-node-tag,.workbench-active .inv-node-meta,.workbench-active .inv-edge-label text,.workbench-active .inv-gate-state{font-size:11px}
+ .workbench-active .cc-case-copy small,.workbench-active .cc-case-copy em{font-size:11px}
+ .workbench-active .v3m-graph-legend{font-size:10px;flex-wrap:wrap}
+}
+@media(max-height:820px) and (min-width:761px){
+ .workbench-active .inv-svg-wrap{height:100%}
+ .workbench-active .inv-graph-svg{height:100%;max-height:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .workbench-active .cc-mini-node rect,.workbench-active .inv-node-rect,.workbench-active .inv-edge path{transition:none!important}
+}
+
+/* V3.4: progress connectors belong between labels, never through them. */
+@media(min-width:761px){
+ .workbench-active .inv-step:not(:last-child)::after{position:static;flex:1;min-width:8px;margin-inline:2px 16px;transform:none}
+ .workbench-active .inv-progress .inv-step>span:last-child{flex:none;white-space:nowrap}
+}
+@media(max-width:760px){
+ .workbench-active .wb-context .inv-progress{height:48px;gap:0}
+ .workbench-active .wb-context .inv-step{flex-direction:column;justify-content:center;align-items:center;gap:4px;white-space:normal;text-align:center}
+ .workbench-active .wb-context .inv-step:not(:last-child)::after{top:10px;left:calc(50% + 12px);right:calc(-50% + 12px);transform:none}
+ .workbench-active .wb-context .inv-step-no{width:21px;height:21px;font-size:10px}
+ .workbench-active .wb-context .inv-progress .inv-step>span:last-child{font-size:10px;line-height:1.15;letter-spacing:0;max-width:100%;white-space:normal}
+ .workbench-active .inv-mobile-tabs button[aria-pressed="true"]{background:#39613d!important;border-color:#39613d!important;color:#fffaf1!important}
+ .workbench-active .inv-mobile-tabs button:not([aria-pressed="true"]){color:#56644e}
+}
+
+/* V3.5: mobile chrome stays fixed; only the selected work surface scrolls. */
+@media(max-width:760px){
+ html:has(body.workbench-active){height:100%;overflow:hidden!important}
+ body.workbench-active{grid-template-rows:43px 44px minmax(0,1fr)!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;align-content:stretch}
+ .workbench-active main.frame{height:100%;min-height:0;overflow:hidden}
+ .workbench-active .wb-shell,.workbench-active .wb-shell[data-work-view="home"]{height:100%;min-height:0;overflow:hidden}
+ .workbench-active .wb-deck,.workbench-active .wb-shell[data-work-view="home"]>.wb-deck{min-height:0;overflow:hidden}
+ .workbench-active .wb-pane,.workbench-active .wb-shell[data-work-view="roi"] .wb-pane,.workbench-active .wb-shell[data-work-view="home"] .wb-pane{height:100%;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+ .workbench-active .wb-actions{position:relative;z-index:6;padding-bottom:max(7px,env(safe-area-inset-bottom));min-height:46px}
+ .workbench-active .wb-actions:empty{display:none}
+ .workbench-active .wb-shell:is([data-work-view="agent"],[data-work-view="review"],[data-work-view="result"]) .wb-pane{display:flex;flex-direction:column;overflow:hidden!important}
+ .workbench-active .inv-mobile-tabs{flex:none;position:static;margin:5px 9px 0}
+ .workbench-active .investigation-desk{flex:1;height:auto;min-height:0;overflow:hidden}
+ .workbench-active .investigation-desk .inv-column{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .workbench-active .investigation-desk .inv-graph-column{min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 10px}
+ .workbench-active .investigation-desk[data-mobile-tab="claims"] .inv-graph-column,.workbench-active .investigation-desk[data-mobile-tab="ledger"] .inv-graph-column{display:none}
+ .workbench-active .inv-graph-heading{flex:none;gap:5px}
+ .workbench-active .inv-graph-stage{flex:1;min-height:0;overflow:auto}
+ .workbench-active .inv-svg-wrap{height:100%;min-height:0}
+ .workbench-active .inv-graph-svg{height:100%;width:100%;min-height:0;max-height:100%}
+ .workbench-active .inv-graph-caption{flex:none;font-size:9px}
+ .workbench-active .inv-footer-actions{width:100%;min-width:0}
+ .workbench-active .inv-footer-state strong{font-size:10px}
+ .workbench-active .inv-footer-buttons button{min-height:36px;padding-inline:9px}
+}
+
+/* V3.5: mobile decision panel precedes the long evidence list. */
+@media(max-width:760px){
+ .workbench-active .inv-ledger-column:has(.inv-review-panel) .inv-review-panel{order:-1;flex:none;margin:0}
+ .workbench-active .inv-ledger-column .inv-evidence-list{min-height:100px;flex:none;max-height:240px;overflow:auto}
+ .workbench-active .inv-ledger-column .inv-evidence-detail{flex:none}
+}

@@ -80,14 +80,17 @@ function xReadTradePair(sku,a,z){
  const [u,v]=xPrior(a,z);
  return '<div class="cross-compare">'+['tao','jd'].map(id=>{
   const n=xStats(id,sku,a,z),p=xStats(id,sku,u,v);
-  return '<div class="cross-compare-cell"><span>'+xSource(id).name+' · 加购到支付</span><strong>'+xRate(n?.paid,n?.carts)+'</strong><small>前期 '+(p?xRate(p.paid,p.carts):'无可比样本')+' · 支付 '+N(n?.paid??0)+' 笔</small></div>';
+  const bar=(label,t)=>{const rate=t?.carts?t.paid/t.carts:null;return '<div class="v32-channel-rate"><span>'+label+'</span><i aria-hidden="true"><em style="width:'+Math.max(0,Math.min(100,(rate??0)*100))+'%"></em></i><b>'+xRate(t?.paid,t?.carts)+'</b></div>';};
+  return '<div class="cross-compare-cell"><span>'+xSource(id).name+' · 加购到支付</span><strong>'+xRate(n?.paid,n?.carts)+'</strong><div class="v32-channel-rates">'+bar('当前',n)+bar('前期',p)+'</div><small>当前支付 '+N(n?.paid??0)+' 笔</small></div>';
  }).join('')+'</div>';
 }
 function xOverview(s){
  const [u,v]=xPrior(s.start,s.end);
  return '<div class="cross-source-grid">'+X.configs.map(x=>{
   const cur=xStats(x.id,s.sku,s.start,s.end), p=xStats(x.id,s.sku,u,v), key=xFirst[x.id], delta=xDelta(cur,p,key);
-  return '<button class="cross-source-card" '+attrs('crossSource',x.id)+'><span class="cross-card-index '+x.id+'">'+xEsc(x.label)+'</span><strong>'+xEsc(x.name)+'</strong><span class="cross-big">'+N(xMetric(cur,key))+'</span><small>'+xKeyLabels[x.id][key]+' · '+(delta==null?'无可比前期':diff(delta,0)+' 对比前期')+'</small><span class="cross-card-hint">'+xEsc(x.desc)+' '+icon('arrow')+'</span></button>';
+  const series=Array.from({length:s.end-s.start+1},(_,i)=>{const d=s.start+i,day=xStats(x.id,s.sku,d,d);return day?xMetric(day,key):null;});
+  const pulse=series.length>1&&series.every(Number.isFinite)&&typeof v3MSpark==='function'?'<div class="v32-channel-pulse">'+v3MSpark(series,'#72916c')+'<div><span>D'+String(s.start).padStart(2,'0')+'</span><span>D'+String(s.end).padStart(2,'0')+'</span></div></div>':'';
+  return '<button class="cross-source-card" '+attrs('crossSource',x.id)+'><span class="cross-card-index '+x.id+'">'+xEsc(x.label)+'</span><strong>'+xEsc(x.name)+'</strong><span class="cross-big">'+N(xMetric(cur,key))+'</span><small>'+xKeyLabels[x.id][key]+' · '+(delta==null?'无可比前期':diff(delta,0)+' 对比前期')+'</small>'+pulse+'<span class="cross-card-hint">'+xEsc(x.desc)+' '+icon('arrow')+'</span></button>';
  }).join('')+'</div>'+panel('同款商品对照','两个货架平台独立统计，仅比较同一商品和时间内的表现。',xReadTradePair(s.sku,s.start,s.end),'','cross-detail');
 }
 function xSpark(source,sku,a,z){
@@ -240,8 +243,9 @@ act=function(k,v=''){
    if(s.run){Object.assign(s,s.run.scope);s.run=null;s.step='inspect';S.jump='top';draw();}return;
   case 'crossOpen':{
    const r=s.run?.id===v?s.run:s.saved.find(x=>x.id===v);if(!r)return;
+   const activeStep=s.run?.id===v?s.step:null;
    if(s.run&&s.run.id!==r.id&&!s.run.review)s.saved=[{...s.run,phase:s.step},...s.saved.filter(x=>x.id!==s.run.id)];
-   s.run=r;s.collapsed=false;s.step=r.review||r.phase||'inspect';Object.assign(s,r.scope);S.view='channels';xReveal();return;}
+   s.run=r;s.collapsed=false;s.step=r.review||r.phase||activeStep||'inspect';Object.assign(s,r.scope);S.view='channels';xReveal();return;}
   default:return;
  }
 };

@@ -1,0 +1,615 @@
+/* Enterprise Marketing Agent · V3.1 Visual Refinement
+   The final layer for typography, icons, data graphics and surface rhythm.
+   V3 reference artwork remains the visual source of truth. */
+:root{
+  /* Color */
+  --v3-forest:#183018;
+  --v3-green:#39613d;
+  --v3-green-deep:#24553b;
+  --v3-sage:#8ca98a;
+  --v3-sage-soft:#edf1df;
+  --v3-paper:#fbf7ed;
+  --v3-card:#fffaf1;
+  --v3-line:#e8dfcb;
+  --v3-ink:#172116;
+  --v3-muted:#7e806f;
+  --v3-amber:#f19a35;
+  --v3-amber-soft:#fff0d8;
+  --v3-red:#e95b45;
+  --v3-clay:var(--v3-red);
+  --v3-clay-soft:#f8ece5;
+  /* Type */
+  --v3-font-ui:"Inter","Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --v3-font-data:"Inter","Aptos","Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --v3-font-code:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --v3-size-display:30px;
+  --v3-size-section:17px;
+  --v3-size-card:14px;
+  --v3-size-body:13px;
+  --v3-size-meta:11px;
+  --v3-size-micro:10px;
+  --v3-space-1:4px;
+  --v3-space-2:8px;
+  --v3-space-3:12px;
+  --v3-space-4:16px;
+  --v3-space-5:20px;
+  --v3-space-6:24px;
+  --v3-control-height:34px;
+  --v3-control-height-primary:36px;
+  --v3-leading-tight:1.18;
+  --v3-leading-body:1.48;
+  /* Shape and motion */
+  --v3-radius-control:7px;
+  --v3-radius-panel:9px;
+  --v3-radius:var(--v3-radius-panel);
+  --v3-shadow-panel:0 2px 9px rgba(83,67,35,.045);
+  --v3-shadow:var(--v3-shadow-panel);
+  --v3-motion-fast:140ms;
+  --v3-motion-base:180ms;
+}
+body.workbench-active{
+  color:var(--v3-ink);
+  background:var(--v3-paper);
+  font-family:var(--v3-font-ui);
+  font-size:var(--v3-size-body);
+  line-height:var(--v3-leading-body);
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+.workbench-active :is(h1,h2,h3,p,li,label,summary,th,td,button,select,input,textarea){
+  font-family:var(--v3-font-ui);
+}
+.workbench-active :is(button,select,input,textarea){font-size:12px}
+.workbench-active :is(button,select,input,textarea):focus-visible,
+.workbench-active [tabindex]:focus-visible{
+  outline:2px solid #6d8e65;
+  outline-offset:2px;
+}
+.workbench-active .wb-global button{
+  min-height:35px;
+  padding:7px 8px;
+  border-radius:7px;
+  font-size:12px;
+  line-height:1.25;
+  font-weight:620;
+  transition:background-color var(--v3-motion-fast) ease,border-color var(--v3-motion-fast) ease,color var(--v3-motion-fast) ease;
+}
+.workbench-active .wb-global button i{width:18px;height:18px}
+.workbench-active .wb-global button i svg{
+  width:17px;height:17px;
+  stroke-width:1.7;
+}
+.workbench-active .wb-nav-title{font-size:10px;line-height:1.3;letter-spacing:.11em}
+.workbench-active .wb-rail-status{font-size:11px}
+.workbench-active .wb-rail-status small{font-size:10px}
+.workbench-active .foot{font-size:10px;letter-spacing:.075em}
+
+/* One page-title scale across the command centre and every workspace. */
+.workbench-active .wb-toolbar :is(h1,.page-title h1,.hero h1,.cross-herocopy h1){
+  margin:0;
+  color:var(--v3-ink);
+  font:760 var(--v3-size-display)/1.14 var(--v3-font-ui);
+  letter-spacing:-.042em;
+  white-space:normal;
+}
+.workbench-active .wb-toolbar .inv-heading-copy h1{
+  font:760 var(--v3-size-display)/1.14 var(--v3-font-ui);
+  letter-spacing:-.04em;
+}
+.workbench-active .wb-toolbar :is(.hero p,.case-metrics,.cross-herocopy>p:last-child){
+  font:500 12px/1.45 var(--v3-font-ui);
+  color:#737967;
+}
+.workbench-active .wb-toolbar .cross-herocopy .diagnosis-tag{font-size:10px}
+.workbench-active .wb-pane h2{
+  margin-top:0;
+  color:#263527;
+  font-size:var(--v3-size-section);
+  line-height:1.3;
+  font-weight:740;
+  letter-spacing:-.022em;
+}
+.workbench-active .wb-pane h3{font-size:15px;line-height:1.35;font-weight:700}
+.workbench-active .wb-pane p:not(.svg-hint){font-size:12px;line-height:1.5}
+.workbench-active .wb-pane small{font-size:10.5px;line-height:1.4}
+.workbench-active .wb-pane :is(.eyebrow,.cc-eyebrow,.roi-card-kicker,.wb-aside-kicker){font-size:10px}
+.workbench-active .wb-pane :is(label,.filters label,.cross-filters label,.cross-spot label){font-size:11px}
+.workbench-active .wb-pane :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:12px;min-height:34px}
+.workbench-active .wb-pane :is(button,.cross-tab,.wb-tab){font-size:12px}
+.workbench-active .wb-pane :is(.badge,.scope,.mint-pill,.cc-status,.cc-case-state,.inv-status,.inv-evidence-status,.inv-detail-status){font-size:10.5px}
+.workbench-active .wb-pane :is(.panel,.surface,.roi-surface,.event-surface,.cross-detail,.cross-entry,.cross-launch,.cross-kpi,.cross-source-card,.cross-funnel,.diagnosis,.review-evidence,.raw-drawer,.cc-case-list,.cc-case-preview,.v3m-product-table-card,.v3m-version-card,.v3m-service-panel,.v3m-dimensions,.v3m-graph-card,.v3m-inspector,.v3m-timeline){
+  border-radius:var(--v3-radius-panel);
+  box-shadow:var(--v3-shadow-panel)!important;
+}
+.workbench-active .wb-pane :is(.panel,.surface,.roi-surface,.event-surface,.cross-detail,.cross-entry,.cross-launch,.cross-kpi,.cross-source-card,.cross-funnel,.diagnosis,.review-evidence,.raw-drawer,.cc-case-list,.cc-case-preview,.v3m-product-table-card,.v3m-version-card,.v3m-service-panel,.v3m-dimensions,.v3m-graph-card,.v3m-inspector,.v3m-timeline){
+  border-color:var(--v3-line);
+}
+.workbench-active .wb-pane :is(button,select,input,textarea,.scope){
+  border-radius:var(--v3-radius-control);
+}
+.workbench-active .wb-pane button.primary{
+  min-height:36px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0;
+}
+.workbench-active .wb-pane :is(.wb-tab,.cross-tab){
+  border-radius:6px;
+  font-size:12px;
+  font-weight:650;
+}
+.workbench-active .wb-pane :is(.table-wrap,table){font-variant-numeric:tabular-nums}
+.workbench-active .wb-pane table{font-size:12px}
+.workbench-active .wb-pane :is(th,td){
+  font-size:12px;
+  line-height:1.4;
+  padding:8px 9px;
+}
+.workbench-active .wb-pane th{
+  color:#727665;
+  background:#f0eee3;
+  font-size:10.5px;
+  font-weight:650;
+  letter-spacing:.005em;
+}
+.workbench-active .wb-pane td{color:#354236}
+.workbench-active .wb-pane td button{font-size:11px}
+
+/* ROI analysis: readable tables without changing the existing compact layout. */
+.workbench-active .roi-metric>span{font-size:11px}
+.workbench-active .roi-metric>strong{font-size:25px;line-height:1.08}
+.workbench-active .roi-metric>small{font-size:10.5px}
+.workbench-active .roi-panel .head h2{font-size:16px}
+.workbench-active .roi-panel .head p,.workbench-active .roi-material-grid .svg-hint{font-size:10.5px}
+.workbench-active .roi-plan-table table{font-size:11.5px}
+.workbench-active .roi-plan-table th{font-size:10.5px}
+.workbench-active .roi-plan-table td{font-size:11.5px;padding:7px 8px}
+.workbench-active .roi-plan-table td:first-child button strong{font-size:11.5px}
+.workbench-active .roi-plan-table td:first-child button small{font-size:10px}
+.workbench-active .roi-plan-table td:last-child button{font-size:10.5px;min-height:27px}
+.workbench-active .roi-material-table table{font-size:11px}
+.workbench-active .roi-material-table th{font-size:10px}
+.workbench-active .roi-material-table td{font-size:11px;padding:6px}
+.workbench-active .roi-material-table td:first-child button{font-size:10.5px}
+.workbench-active .roi-material-table td:first-child small{font-size:9.5px}
+.workbench-active .roi-agent-card{gap:9px}
+.workbench-active .roi-agent-card h2{font-size:14px}
+.workbench-active .roi-agent-card>p{font-size:11.5px;line-height:1.5}
+.workbench-active .roi-card-kicker{font-size:10px}
+.workbench-active .roi-agent-meta,.workbench-active .roi-agent-meta b{font-size:10px}
+.workbench-active .roi-agent-card .buttons button{font-size:11.5px}
+.workbench-active .roi-side .plan-chooser button,.workbench-active .roi-side .roi-cross-entry button{font-size:10.5px}
+.workbench-active .roi-side .panel-note,.workbench-active .roi-cross-entry p{font-size:10.5px}
+
+/* Product and service workspaces use the same table and KPI rhythm. */
+.workbench-active .v3m-product-kpis span,.workbench-active .v3m-service-kpis article>span{font-size:11px}
+.workbench-active .v3m-product-kpis b{font-size:24px}
+.workbench-active .v3m-product-table-card h2,.workbench-active .v3m-version-card h2{font-size:16px}
+.workbench-active .v3m-product-table-card small,.workbench-active .v3m-version-card small{font-size:10.5px}
+.workbench-active .v3m-product-table{font-size:12px}
+.workbench-active .v3m-product-table th{font-size:10.5px;padding:9px 10px}
+.workbench-active .v3m-product-table td{font-size:12px;padding:10px}
+.workbench-active .v3m-product-table td:first-child b{font-size:12px}
+.workbench-active .v3m-product-table td:first-child small{font-size:10.5px}
+.workbench-active .v3m-version-card article span{font-size:9.5px}
+.workbench-active .v3m-version-card article b{font-size:11.5px}
+.workbench-active .v3m-version-card article small{font-size:10.5px}
+.workbench-active .v3m-service-panel>header h2{font-size:15px}
+.workbench-active .v3m-service-panel>header small,.workbench-active .v3m-service-panel>header>span{font-size:10px}
+.workbench-active .v3m-service-kpis article>b{font-size:24px}
+.workbench-active .v3m-service-trend strong{font-size:25px}
+.workbench-active .v3m-service-trend small,.workbench-active .v3m-service-foot{font-size:10.5px}
+.workbench-active .v3m-service-table{font-size:11.5px}
+.workbench-active .v3m-service-table th{font-size:10.5px;padding:7px 8px}
+.workbench-active .v3m-service-table td{font-size:11.5px;padding:7px 8px}
+
+/* Channel comparison: restrained headline and legible chart labels. */
+.workbench-active .cross-work{font-size:13px}
+.workbench-active .cross-work h2,.workbench-active .cross-entry h2,.workbench-active .cross-launch h2{font-size:18px;line-height:1.3}
+.workbench-active .cross-herocopy h1{font-size:30px}
+.workbench-active .cross-work :is(p,.cross-card-hint,.cross-source-card small,.cross-kpi small,.cross-compare-cell small){font-size:11.5px;line-height:1.45}
+.workbench-active .cross-work .cross-kpi>span,.workbench-active .cross-work .cross-compare-cell>span{font-size:12px}
+.workbench-active .cross-work .cross-tabs .cross-tab{font-size:12px;min-height:36px}
+.workbench-active .cross-work .cross-filters select{font-size:12px;min-height:34px}
+.workbench-active .cross-chart text{font-size:11px!important;font-family:var(--v3-font-data)}
+
+/* Investigation and evidence: the graph remains the visual centre. */
+.workbench-active .inv-pane-heading h2,.workbench-active .inv-graph-heading h2{font-size:17px}
+.workbench-active .inv-pane-heading small,.workbench-active .inv-graph-heading small{font-size:10px}
+.workbench-active .inv-claim-copy strong{font-size:12.5px;line-height:1.42}
+.workbench-active .inv-claim-copy small{font-size:10.5px;line-height:1.45}
+.workbench-active .inv-claim-top{font-size:10px}
+.workbench-active .inv-claim-status,.workbench-active .inv-evidence-status,.workbench-active .inv-detail-status{font-size:10px}
+.workbench-active .inv-subhead{font-size:12px}
+.workbench-active .inv-current-judgement p,.workbench-active .inv-evidence-detail>p,.workbench-active .inv-review-panel p{font-size:11px;line-height:1.55}
+.workbench-active .inv-metric-pair small{font-size:10.5px}
+.workbench-active .inv-metric-pair strong{font-size:24px}
+.workbench-active .inv-metric-pair span,.workbench-active .inv-exclusions li{font-size:10.5px}
+.workbench-active .inv-action-checks label,.workbench-active .inv-review-options label{font-size:10.5px;line-height:1.45}
+.workbench-active .inv-node-title{font:700 14px/1.2 var(--v3-font-ui)}
+.workbench-active .inv-node-tag,.workbench-active .inv-node-meta,.workbench-active .inv-edge text{font-size:10px}
+.workbench-active .inv-gate-state{font-size:10px}
+.workbench-active .inv-graph-caption,.workbench-active .inv-legend{font-size:10px}
+.workbench-active .inv-evidence-copy strong{font-size:11.5px}
+.workbench-active .inv-evidence-copy small{font-size:10px}
+.workbench-active .inv-detail-title strong{font-size:12.5px}
+.workbench-active .inv-detail-meta,.workbench-active .inv-detail-meta b{font-size:10px}
+.workbench-active .inv-raw-record summary{font-size:10.5px}
+.workbench-active .inv-review-options button{font-size:10.5px}
+
+/* Case centre: improve the queue and graph labels without inflating the cards. */
+.workbench-active .cc-center-stats button span{font-size:10.5px}
+.workbench-active .cc-center-stats button strong{font-size:21px}
+.workbench-active .cc-list-heading{font-size:11.5px}
+.workbench-active .cc-list-heading span{font-size:10px}
+.workbench-active .cc-case-type{font-size:10px}
+.workbench-active .cc-case-copy strong{font-size:12px}
+.workbench-active .cc-case-copy small,.workbench-active .cc-case-copy em{font-size:10px}
+.workbench-active .cc-case-state{font-size:10px}
+.workbench-active .cc-case-preview h3{font-size:15px}
+.workbench-active .cc-case-preview .cc-judgement{font-size:11px;line-height:1.5}
+.workbench-active .cc-preview-meta,.workbench-active .cc-preview-stats{font-size:10px}
+.workbench-active .cc-mini-node text{font:9px var(--v3-font-code)}
+.workbench-active .cc-mini-node .cc-mini-title{font:650 11px var(--v3-font-ui)}
+.workbench-active .cc-card-heading h2{font-size:16px}
+.workbench-active .cc-eyebrow{font-size:9.5px}
+.workbench-active .cc-spotlight-title h3{font-size:15px}
+.workbench-active .cc-judgement{font-size:11px;line-height:1.5}
+.workbench-active .cc-channel-item>span,.workbench-active .cc-queue-grid span{font-size:10px}
+.workbench-active .cc-channel-item>small,.workbench-active .cc-channel-item>i,.workbench-active .cc-channel-note{font-size:9.5px}
+.workbench-active .cc-open-case{font-size:11px}
+
+/* SVG and line-icon grammar. Do not apply icon strokes to charts or data paths. */
+.workbench-active .glyph{width:18px;height:18px}
+.workbench-active .glyph path{stroke-width:1.7}
+.workbench-active .v3m-icon{width:18px;height:18px}
+.workbench-active .v3m-icon>g{stroke-width:1.7}
+.workbench-active .v3m-edge-labels text{font:10.5px var(--v3-font-ui)}
+.workbench-active .v3m-group-pill text{font:650 12px var(--v3-font-ui)}
+.workbench-active .v3m-node text{font:650 11px var(--v3-font-ui)}
+.workbench-active .v3m-hub-label{font:760 16px var(--v3-font-ui)}
+.workbench-active .v3m-graph-legend{font-size:10px}
+.workbench-active .v3m-inspector>header h2{font-size:16px}
+.workbench-active .v3m-inspector>header span{font-size:9px}
+.workbench-active .v3m-inspector>header em{font-size:10px}
+.workbench-active .v3m-inspector-tabs button{font-size:10px;min-height:31px}
+.workbench-active .v3m-inspector-metrics span,.workbench-active .v3m-inspector-facts span,.workbench-active .v3m-inspector-facts b{font-size:10.5px}
+.workbench-active .v3m-product-copy>b{font-size:12px}
+.workbench-active .v3m-product-copy>small,.workbench-active .v3m-product-copy>em{font-size:10px}
+.workbench-active .v3m-observation p,.workbench-active .v3m-evidence-list article p,.workbench-active .v3m-conclusion>p{font-size:11px;line-height:1.55}
+.workbench-active .v3m-next-actions label{font-size:10.5px}
+.workbench-active .v3m-investigate{font-size:12px}
+.workbench-active .v3m-timeline>header h2{font-size:17px}
+.workbench-active .v3m-timeline>header small,.workbench-active .v3m-phase>small{font-size:10px}
+.workbench-active .v3m-phase>span b,.workbench-active .v3m-phase>span strong{font-size:10px}
+.workbench-active .plot .axis{font:11px var(--v3-font-data)}
+.workbench-active .plot .axis-cn{font:600 11.5px var(--v3-font-ui)}
+.workbench-active .plot .tagtext,.workbench-active .plot .alert-label{font-size:11px}
+.workbench-active .trend-legend{font-size:11px}
+.workbench-active .trend-legend small{font-size:10px}
+.workbench-active .svg-hint{font-size:10.5px;line-height:1.4}
+.workbench-active .v3m-kpi-copy>strong,.workbench-active .roi-metric>strong,.workbench-active .cc-kpi>strong,
+.workbench-active .cross-big,.workbench-active .cross-kpi strong,.workbench-active .cross-compare-cell strong,
+.workbench-active .v3m-product-kpis b,.workbench-active .v3m-service-kpis article>b,
+.workbench-active .inv-metric-pair strong,.workbench-active .cc-center-stats button strong{
+  font-variant-numeric:tabular-nums lining-nums;
+}
+
+.workbench-active .v3m-heading h1{font-size:var(--v3-size-display);line-height:1.1}
+
+/* Small screens retain the same hierarchy; only density changes. */
+@media(max-width:760px){
+  body.workbench-active{font-size:13px}
+  .workbench-active .wb-global button{font-size:10.5px;min-height:34px;padding:5px 7px}
+  .workbench-active .wb-toolbar :is(h1,.page-title h1,.hero h1,.cross-herocopy h1),
+  .workbench-active .wb-toolbar .inv-heading-copy h1{font-size:24px;line-height:1.18}
+  .workbench-active .wb-pane h2{font-size:16px}
+  .workbench-active .wb-pane h3{font-size:14px}
+  .workbench-active .wb-pane p:not(.svg-hint){font-size:12px}
+  .workbench-active .wb-pane small{font-size:10px}
+  .workbench-active .wb-pane :is(th,td){font-size:11px;padding:7px 6px}
+  .workbench-active .wb-pane th{font-size:10px}
+  .workbench-active .v3m-heading h1{font-size:24px}
+  .workbench-active .v3m-kpi-copy>span,.workbench-active .v3m-dimensions>header strong{font-size:10.5px}
+  .workbench-active .v3m-dimension-copy strong{font-size:10.5px}
+  .workbench-active .v3m-dimension-copy small{font-size:9px}
+  .workbench-active .v3m-graph-legend{font-size:8.5px;gap:8px}
+  .workbench-active .v3m-graph-head h2{font-size:14px}
+  .workbench-active .v3m-graph-controls button{font-size:9px}
+  .workbench-active .v3m-inspector>header h2{font-size:14px}
+  .workbench-active .v3m-inspector-tabs button{font-size:9px}
+  .workbench-active .v3m-phase>small{font-size:9px}
+  .workbench-active .v3m-phase>span b,.workbench-active .v3m-phase>span strong{font-size:9px}
+  .workbench-active .v3m-service-table th{font-size:9.5px}
+  .workbench-active .v3m-service-table td{font-size:10.5px}
+  .workbench-active .cross-work h2,.workbench-active .cross-entry h2,.workbench-active .cross-launch h2{font-size:16px}
+  .workbench-active .cross-work :is(p,.cross-card-hint,.cross-source-card small,.cross-kpi small,.cross-compare-cell small){font-size:11px}
+  .workbench-active .cc-case-copy strong{font-size:11.5px}
+  .workbench-active .cc-case-copy small,.workbench-active .cc-case-copy em{font-size:9.5px}
+  .workbench-active .cc-case-type,.workbench-active .cc-case-state{font-size:9.5px}
+  .workbench-active .inv-claim-copy strong{font-size:12px}
+  .workbench-active .inv-claim-copy small{font-size:10px}
+  .workbench-active .inv-node-title{font-size:15px}
+  .workbench-active .inv-node-tag,.workbench-active .inv-node-meta,.workbench-active .inv-edge text{font-size:11px}
+  .workbench-active .plot .axis{font-size:10px}
+  .workbench-active .plot .axis-cn{font-size:10.5px}
+}
+@media(max-width:380px){
+  .workbench-active .wb-global button{font-size:9.5px;padding-inline:6px}
+  .workbench-active .wb-toolbar :is(h1,.page-title h1,.hero h1,.cross-herocopy h1),
+  .workbench-active .wb-toolbar .inv-heading-copy h1{font-size:22px}
+  .workbench-active .v3m-heading h1{font-size:22px}
+  .workbench-active .v3m-graph-legend{font-size:8px;gap:6px}
+  .workbench-active .v3m-inspector-tabs button{font-size:8.5px}
+}
+/* The conversion drill uses a 560-unit SVG on a wide desktop canvas.
+   Counter-scale its labels so they stay close to the same physical size. */
+@media(min-width:1800px){
+  .wb-shell[data-work-view="cvr"] .plot .axis{font-size:4px!important}
+}
+@media(min-width:1500px) and (max-width:1799px){
+  .wb-shell[data-work-view="cvr"] .plot .axis{font-size:4.6px!important}
+}
+@media(min-width:1280px) and (max-width:1499px){
+  .wb-shell[data-work-view="cvr"] .plot .axis{font-size:5.4px!important}
+}
+@media(min-width:1024px) and (max-width:1279px){
+  .wb-shell[data-work-view="cvr"] .plot .axis{font-size:6.8px!important}
+}
+@media(min-width:761px) and (max-width:1023px){
+  .wb-shell[data-work-view="cvr"] .plot .axis{font-size:9px!important}
+}
+@media(max-width:760px){
+  .wb-shell[data-work-view="cvr"] .plot .axis{font-size:18px!important}
+}
+
+/* Keep a little more evidence visible inside the compact ROI tables. */
+.workbench-active .roi-plan-table td{padding:5px 8px;line-height:1.3}
+.workbench-active .roi-plan-table td:first-child button{gap:1px;line-height:1.2}
+.workbench-active .roi-material-table td{padding:4px 5px;line-height:1.3}
+.workbench-active .roi-material-table td:first-child button{line-height:1.2}
+/* Short desktop viewports must fit the complete evidence graph, not crop its first/last node. */
+@media(min-width:761px) and (max-height:800px){
+  .workbench-active .inv-graph-column{padding:8px 12px 5px}
+  .workbench-active .inv-graph-heading{min-height:28px;margin-bottom:2px}
+  .workbench-active .inv-graph-stage{min-height:0;overflow:hidden}
+  .workbench-active .inv-graph-svg{
+    width:auto;
+    height:100%;
+    max-width:100%;
+    max-height:calc(100dvh - 370px);
+    min-height:0;
+    margin-inline:auto;
+  }
+  .workbench-active .inv-node-title{font-size:17px}
+  .workbench-active .inv-node-tag,.workbench-active .inv-node-meta,.workbench-active .inv-edge text,.workbench-active .inv-gate-state{font-size:12px}
+  .workbench-active .inv-graph-caption{min-height:24px;padding-top:4px}
+}
+
+/* Restrained tactile feedback for the controls people actually use. */
+.workbench-active .wb-pane :is(button,.inv-claim,.inv-evidence-row,.cc-case-row,.cc-channel-item,.cc-queue-grid button){
+  transition:background-color var(--v3-motion-fast) ease,border-color var(--v3-motion-fast) ease,color var(--v3-motion-fast) ease,box-shadow var(--v3-motion-base) ease;
+}
+.workbench-active .wb-pane button:active:not(:disabled){transform:translateY(1px)}
+
+@media(prefers-reduced-motion:reduce){
+  .workbench-active *, .workbench-active *::before,.workbench-active *::after{transition:none!important;animation:none!important}
+}
+
+/* V3.2 — optical refinement of the approved command-centre composition.
+   Keep the shared V3.1 tokens and real business interactions. */
+.workbench-active .v3m-kpi-value{display:flex;align-items:baseline;gap:9px;min-width:0;flex-wrap:wrap}
+.workbench-active .v3m-kpi-copy{gap:5px}
+.workbench-active .v3m-kpi-copy>span{font-size:14px;font-weight:700;line-height:1.2;color:var(--v3-ink)}
+.workbench-active .v3m-kpi-value strong{font:760 28px/1.12 var(--v3-font-data);font-variant-numeric:tabular-nums;letter-spacing:-.04em;white-space:nowrap;color:#172116}
+.workbench-active .v3m-kpi-value small{font:700 13px/1.2 var(--v3-font-data);font-variant-numeric:tabular-nums;white-space:nowrap}
+.workbench-active .v3m-kpi-value small.is-down{color:#cc462d}
+.workbench-active .v3m-kpi-value small.is-up{color:#ad5c15}
+.workbench-active .v3m-kpi-icon .v3m-icon{width:26px;height:26px}
+.workbench-active .v3m-dimension-icon .v3m-icon{width:24px;height:24px}
+.workbench-active .v3m-dimension-copy strong{font-size:15px;line-height:1.25}
+.workbench-active .v3m-dimension-copy small{font-size:12px;line-height:1.35;color:#606b58}
+.workbench-active .v3m-dimension-tail em{font-size:11px;padding:3px 7px}
+.workbench-active .v3m-dimension-tail>small{font-size:10.5px;color:#65715e}
+.workbench-active .v3m-dimensions>header strong{font-size:18px}
+.workbench-active .v3m-graph-head h2{font-size:19px}
+.workbench-active .v3m-graph-head small{font-size:10.5px}
+.workbench-active .v3m-graph-controls button{font-size:11px}
+.workbench-active .v3m-group-icon{fill:none;stroke:#fffdf2;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.workbench-active .v3m-group-pill text{font-size:13px;font-weight:700}
+.workbench-active .v3m-node text{font-size:12px;font-weight:680}
+.workbench-active .v3m-edge-labels text{font:600 11px var(--v3-font-ui);fill:#52634e;paint-order:stroke;stroke:#fffaf1;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.workbench-active .v3m-edge-labels .is-pending{fill:#9e6229}
+.workbench-active .v3m-hub-label{font-size:18px}
+.workbench-active .v3m-hub-value{font:760 24px var(--v3-font-data);font-variant-numeric:tabular-nums}
+.workbench-active .v3m-hub-delta{font:700 11px var(--v3-font-data)}
+.workbench-active .v3m-graph-legend{font-size:11px;gap:12px}
+.workbench-active .v3m-graph-legend i.line{display:inline-block;width:22px;height:2px;background:#648c69}
+.workbench-active .v3m-graph-legend i.line.pending{background:repeating-linear-gradient(90deg,#df9135 0 4px,transparent 4px 7px)}
+.workbench-active .v3m-inspector>header h2{display:flex;align-items:center;gap:7px;font-size:18px;line-height:1.2}
+.workbench-active .v3m-inspector>header h2 .v3m-icon{flex:none;color:#566a45;width:21px;height:21px}
+.workbench-active .v3m-inspector-tabs button{font-size:11.5px;min-height:32px}
+.workbench-active .v3m-product-copy>b{font-size:14px;line-height:1.3}
+.workbench-active .v3m-product-copy>small,.workbench-active .v3m-product-copy>em{font-size:11px}
+.workbench-active .v3m-inspector-metrics b{font:760 21px/1.2 var(--v3-font-data);font-variant-numeric:tabular-nums}
+.workbench-active .v3m-inspector-metrics span{font-size:11.5px}
+.workbench-active .v3m-inspector-facts :is(span,b){font-size:10.5px}
+.workbench-active .v3m-observation{padding:10px 11px;background:#edf1df}
+.workbench-active .v3m-observation>b{font-size:14px;color:#335a38}
+.workbench-active .v3m-observation p{font-size:12px;line-height:1.48;margin-top:5px}
+.workbench-active .v3m-next-actions{gap:5px;margin:9px 0 5px}
+.workbench-active .v3m-next-actions>b{font-size:14px}
+.workbench-active .v3m-next-actions label{align-items:center;font-size:11.5px;line-height:1.35;min-height:18px}
+.workbench-active .wb-pane input[type=checkbox],.workbench-active .wb-pane input[type=radio]{min-height:0;min-width:0;accent-color:var(--v3-green)}
+.workbench-active .v3m-next-actions input{width:13px;height:13px;min-height:0;padding:0;margin:0;flex:none}
+.workbench-active .v3m-investigate{font-size:14px;min-height:38px}
+.workbench-active .v3m-product-kpis b,.workbench-active .v3m-service-kpis article>b,.workbench-active .v3m-service-trend strong,.workbench-active .roi-metric>strong,.workbench-active .cross-kpi strong,.workbench-active .inv-metric-pair strong,.workbench-active .cc-center-stats button strong{font-family:var(--v3-font-data);letter-spacing:-.025em}
+.workbench-active .v3m-phase>span b{font-family:var(--v3-font-data);font-size:12px}
+.workbench-active .v3m-phase>span strong{font-size:12px}
+.workbench-active .v3m-phase>small{font-size:11px}
+@media(min-width:1501px){
+ .workbench-active .v3m-command{padding-inline:20px}
+ .workbench-active .v3m-workspace{grid-template-columns:minmax(270px,.75fr) minmax(0,2fr) minmax(355px,1.02fr)}
+ .workbench-active .v3m-kpi{grid-template-columns:34px minmax(0,1fr) 88px;gap:10px;padding-inline:18px}
+ .workbench-active .v3m-timeline{grid-template-columns:175px minmax(0,1fr) auto}
+ .workbench-active .v3m-timeline>header{display:contents}
+ .workbench-active .v3m-timeline>header>div{grid-column:1;grid-row:1}
+ .workbench-active .v3m-time-track{grid-column:2;grid-row:1}
+ .workbench-active .v3m-timeline .v3m-watch-link{display:flex;align-items:center;gap:5px;grid-column:3;grid-row:1;min-height:36px;padding:7px 10px;font-weight:650;font-size:12px;white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:1500px){
+ .workbench-active .v3m-kpi-value{gap:5px}
+ .workbench-active .v3m-kpi-value strong{font-size:23px}
+ .workbench-active .v3m-kpi-value small{font-size:11px}
+ .workbench-active .v3m-kpi-copy>span{font-size:12px}
+ .workbench-active .v3m-dimensions>header strong,.workbench-active .v3m-graph-head h2,.workbench-active .v3m-inspector>header h2{font-size:16px}
+ .workbench-active .v3m-dimension-copy strong{font-size:13px}
+ .workbench-active .v3m-dimension-copy small{font-size:10.5px}
+ .workbench-active .v3m-dimension-tail em{font-size:10px}
+ .workbench-active .v3m-graph-legend{font-size:9px;gap:7px}
+ .workbench-active .v3m-graph-controls button{font-size:10px}
+ .workbench-active .v3m-inspector-tabs button{font-size:10px}
+ .workbench-active .v3m-product-copy>b{font-size:12px}
+ .workbench-active .v3m-inspector-metrics b{font-size:18px}
+ .workbench-active .v3m-phase>span b,.workbench-active .v3m-phase>span strong{font-size:10px}
+ .workbench-active .v3m-phase>small{font-size:10px}
+}
+@media(min-width:761px) and (max-height:820px){
+ .workbench-active .v3m-product-overview{padding-block:6px}
+ .workbench-active .v3m-product-mark{width:57px;height:51px}
+ .workbench-active .v3m-inspector-metrics{padding-block:7px}
+ .workbench-active .v3m-inspector-facts>div{padding-block:5px}
+ .workbench-active .v3m-observation{margin-top:6px;padding:7px 9px}
+ .workbench-active .v3m-observation p{font-size:11px;line-height:1.42}
+ .workbench-active .v3m-next-actions{gap:3px;margin:6px 0 3px}
+ .workbench-active .v3m-next-actions label{font-size:10.5px;min-height:16px}
+}
+@media(max-width:760px){
+ .workbench-active .v3m-kpi-value{gap:4px;align-items:baseline}
+ .workbench-active .v3m-kpi-value strong{font-size:20px}
+ .workbench-active .v3m-kpi-value small{font-size:10px}
+ .workbench-active .v3m-kpi-copy>span{font-size:11px}
+ .workbench-active .v3m-kpi-icon .v3m-icon{width:20px;height:20px}
+ .workbench-active .v3m-graph-head h2,.workbench-active .v3m-inspector>header h2{font-size:16px}
+ .workbench-active .v3m-graph-legend{font-size:9px;gap:6px;flex-wrap:wrap}
+ .workbench-active .v3m-graph-controls button{font-size:9px}
+ .workbench-active .v3m-inspector-tabs button{font-size:10px}
+ .workbench-active .v3m-phase>span b,.workbench-active .v3m-phase>span strong{font-size:9px}
+ .workbench-active .v3m-phase>small{font-size:9px}
+}
+
+/* V3.2 data visualization, workspace proportions and compact overview details. */
+@media(min-width:1501px){
+ .workbench-active .v3m-kpi{grid-template-columns:30px minmax(0,1fr) 65px;gap:8px;padding-inline:16px}
+ .workbench-active .v3m-kpi-value{flex-wrap:nowrap;gap:7px}
+ .workbench-active .v3m-kpi-value strong{font-size:26px}
+ .workbench-active .v3m-kpi-value small{font-size:12px}
+ .workbench-active .v3m-spark{width:100%}
+ .workbench-active .v3m-product-overview{padding-block:8px}
+ .workbench-active .v3m-inspector-metrics{padding-block:8px}
+ .workbench-active .v3m-inspector-facts>div{padding-block:6px}
+ .workbench-active .v3m-observation{margin-top:8px;padding-block:8px}
+}
+.workbench-active .v3m-graph-legend i.line.pending{background:#e3a14f!important;background-image:repeating-linear-gradient(90deg,#df9135 0 4px,#fffaf1 4px 7px)!important}
+.workbench-active .v3m-product-copy{gap:4px}
+.workbench-active .v32-roi-cell{display:flex;align-items:center;gap:10px;min-width:0}
+.workbench-active .v32-roi-cell>b{font:700 15px var(--v3-font-data);font-variant-numeric:tabular-nums;min-width:29px}
+.workbench-active .v32-roi-cell>span,.workbench-active .v32-channel-rate>i{display:block;background:#e8ebdf;height:7px;border-radius:6px;overflow:hidden;flex:1;min-width:40px}
+.workbench-active .v32-roi-cell>span{max-width:120px}
+.workbench-active .v32-roi-cell>span>i,.workbench-active .v32-channel-rate>i>em{display:block;height:100%;background:#79976d;border-radius:6px}
+.workbench-active .v3m-version-card>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workbench-active .v32-version-group{min-width:0;border:1px solid #eae1d0;border-radius:8px;padding:11px;background:#faf6eb}
+.workbench-active .v32-version-group>header{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.workbench-active .v32-version-group>header>b{font:700 13px var(--v3-font-data);color:#33563a}
+.workbench-active .v32-version-group>header>span{font-size:11px;color:#6b735f}
+.workbench-active .v32-version-sequence{display:flex;align-items:stretch;gap:19px;flex-wrap:wrap}
+.workbench-active .v32-version-sequence article{flex:1;position:relative;min-width:100px;background:#fffaf1}
+.workbench-active .v32-version-sequence article:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);color:#809372;font-size:13px}
+.workbench-active .v32-version-sequence article>b{font-size:13px}
+.workbench-active .v32-stock-cell{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.workbench-active .v32-stock-cell>b{min-width:30px;font:700 15px var(--v3-font-data);font-variant-numeric:tabular-nums}
+.workbench-active .v32-stock-track{height:10px;width:clamp(50px,10vw,170px);position:relative;background:#e6eadc;border-radius:5px;margin-right:5px}
+.workbench-active .v32-stock-track>span{position:absolute;inset:0 auto 0 0;border-radius:5px;background:#819d76}
+.workbench-active .v32-stock-track>i{position:absolute;top:-3px;bottom:-3px;width:2px;background:#627358;transform:translateX(-1px)}
+.workbench-active .v32-stock-cell.is-risk{color:#a86425}
+.workbench-active .v32-stock-cell.is-risk .v32-stock-track>span{background:#df9c4b}
+.workbench-active .v32-stock-cell.is-risk .v32-stock-track>i{background:#b06f2c}
+.workbench-active .v32-stock-cell>small{font-size:10.5px;color:#a86425}
+.workbench-active .v32-stock-table td{padding-block:13px}
+.workbench-active .v32-channel-pulse{width:100%;margin:8px 0 5px}
+.workbench-active .v32-channel-pulse .v3m-spark{display:block;width:100%;height:64px}
+.workbench-active .v32-channel-pulse>div{display:flex;justify-content:space-between;color:#777f6d;font-size:10px}
+.workbench-active .v32-channel-rates{display:grid;gap:10px;padding-block:9px}
+.workbench-active .v32-channel-rate{display:flex;align-items:center;gap:12px;font-size:12px;color:#697462}
+.workbench-active .v32-channel-rate>span{min-width:28px}
+.workbench-active .v32-channel-rate>b{min-width:58px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:#344c35}
+.workbench-active .v32-channel-rate:nth-child(2)>i>em{background:#b0bca1}
+.workbench-active .v32-service-chart{width:min(72%,500px);height:100%;min-height:90px;max-height:180px;overflow:visible}
+.workbench-active .v32-service-chart text{font:10px var(--v3-font-data);fill:#677561}
+@media(min-width:1121px) and (min-height:821px){
+ .wb-shell[data-work-view="roi"] .wb-pane:not([hidden]){grid-template-rows:minmax(0,1fr);align-content:stretch}
+ .wb-shell[data-work-view="roi"] .roi-main{grid-template-rows:auto minmax(0,1fr) minmax(0,1.06fr)}
+ .wb-shell[data-work-view="roi"] .roi-main>.roi-panel{display:flex;flex-direction:column;min-height:0;padding:14px}
+ .wb-shell[data-work-view="roi"] .roi-plan-table{flex:1;min-height:0;max-height:none}
+ .wb-shell[data-work-view="roi"] .roi-material-grid{flex:1;min-height:0;height:auto;align-items:stretch}
+ .wb-shell[data-work-view="roi"] .roi-material-grid .plot svg{max-height:210px}
+ .wb-shell[data-work-view="roi"] .roi-material-table{max-height:none;min-height:0;overflow:auto}
+ .wb-shell[data-work-view="roi"] .roi-side{align-content:start}
+ .wb-shell[data-work-view="roi"] .roi-metric{padding:13px 14px;border-radius:var(--v3-radius-panel)}
+ .wb-shell[data-work-view="roi"] .roi-metric>span{font-size:13px}
+ .wb-shell[data-work-view="roi"] .roi-metric>strong{font-size:27px}
+ .wb-shell[data-work-view="roi"] .roi-agent-card{gap:12px;padding:17px}
+ .wb-shell[data-work-view="roi"] .roi-agent-card h2{font-size:17px}
+ .wb-shell[data-work-view="roi"] .roi-agent-card>p{font-size:13px}
+ .wb-shell[data-work-view="roi"] .roi-agent-meta,.wb-shell[data-work-view="roi"] .roi-agent-meta b{font-size:12px}
+ .wb-shell[data-work-view="product"] .wb-pane:not([hidden]),.wb-shell[data-work-view="service"] .wb-pane:not([hidden]){grid-template-rows:minmax(0,1fr);align-content:stretch}
+ .workbench-active .v3m-product-page,.workbench-active .v3m-service-page{height:100%;grid-template-rows:86px minmax(0,1fr) auto}
+ .workbench-active .v3m-service-page{grid-template-rows:86px minmax(0,1fr)}
+ .workbench-active .v3m-product-table-card{display:flex;flex-direction:column}
+ .workbench-active .v3m-product-table-wrap{flex:1;min-height:0}
+ .workbench-active .v3m-product-table td{padding-block:13px}
+ .workbench-active .v3m-product-kpis b,.workbench-active .v3m-service-kpis article>b{font-size:28px}
+ .workbench-active .v3m-product-kpis span,.workbench-active .v3m-service-kpis article>span{font-size:13px}
+ .workbench-active .cross-source-card{padding:18px;min-height:235px;gap:8px}
+ .workbench-active .cross-source-card>.cross-big{font-size:35px}
+ .workbench-active .cross-source-card>strong{font-size:19px}
+ .workbench-active .cross-source-card>small{font-size:12px}
+ .workbench-active .cross-compare-cell{padding:20px;gap:11px}
+ .wb-shell[data-work-view="cases"] .wb-pane:not([hidden]),.wb-shell[data-work-view="history"] .wb-pane:not([hidden]){grid-template-rows:minmax(0,1fr);align-content:stretch}
+ .workbench-active .case-center{display:grid;grid-template-rows:54px minmax(0,1fr);min-height:0;height:100%;gap:12px}
+ .workbench-active .cc-center-layout{height:100%;min-height:0;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+ .workbench-active .cc-case-row{grid-template-columns:100px minmax(0,1fr) auto;gap:13px;padding:18px 14px}
+ .workbench-active .cc-case-copy strong{font-size:15px}
+ .workbench-active .cc-case-copy small,.workbench-active .cc-case-copy em{font-size:12px}
+ .workbench-active .cc-case-state,.workbench-active .cc-case-type{font-size:11px}
+ .workbench-active .cc-case-preview{padding:19px;gap:12px}
+ .workbench-active .cc-case-preview h3{font-size:18px}
+ .workbench-active .cc-case-preview .cc-judgement{font-size:13px}
+ .workbench-active .cc-preview-graph{min-height:0}
+ .workbench-active .cc-preview-graph .cc-mini-graph{min-height:0;height:100%;width:100%;max-height:100%}
+}
+@media(max-width:760px){
+ .workbench-active .v3m-version-card>div{grid-template-columns:minmax(0,1fr)}
+ .workbench-active .v32-version-group{padding:8px}
+ .workbench-active .v32-roi-cell{gap:5px}
+ .workbench-active .v32-roi-cell>span{min-width:25px}
+ .workbench-active .v32-channel-pulse .v3m-spark{height:45px}
+ .workbench-active .v32-service-chart{width:68%;max-height:120px}
+ .workbench-active .v32-stock-cell{gap:6px}
+ .workbench-active .v32-stock-table td{padding-block:9px}
+}
+
+/* Preserve evidence-row height instead of shrinking text when a review card is present. */
+.workbench-active .inv-evidence-list{flex:0 0 auto;min-height:0;grid-auto-rows:minmax(43px,auto);align-content:start}
+.workbench-active .inv-evidence-row{min-height:43px}
+.workbench-active .inv-evidence-copy{gap:3px}
+.workbench-active .inv-evidence-filters button.is-active{color:#fff}
+@media(min-width:761px){
+ .wb-shell[data-work-view="review"] .inv-evidence-list{max-height:242px;overflow:auto;scrollbar-width:thin;flex:0 1 auto;min-height:128px}
+ .wb-shell[data-work-view="review"] .inv-review-panel{flex:none}
+}
+@media(max-height:820px) and (min-width:761px){
+ .workbench-active .inv-evidence-list{grid-auto-rows:minmax(37px,auto)}
+ .workbench-active .inv-evidence-row{min-height:37px}
+ .wb-shell[data-work-view="review"] .inv-evidence-list{max-height:180px;min-height:112px}
+}

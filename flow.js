@@ -230,9 +230,8 @@ home=function(){
 };
 function scopeControls(rows,ms){
  return '<details class="flow-scope"'+(S.scopeOpen?' open':'')+'><summary>调整调查范围</summary>'+
- (!S.showFilters?'<div class="filters flow-inline-filters">'+params()+'</div>':'') +
- (rows.length?'<div class="plan-chooser" aria-label="选择调查计划">'+rows.map(p=>b(lot(p.id)+' · '+amount(p.delta),'targetPlan',p.id,targetPlan()===p.id?'mint-pill':'','aria-pressed="'+(targetPlan()===p.id)+'"')).join('')+'</div>':'<p>当前范围暂无投放计划可选，可返回经营罗盘修改筛选。</p>')+
- (ms.length?'<p class="panel-note">如只想核查某条素材，请在素材明细选中它，再点「仅调查这条素材」。</p>':'')+
+ (rows.length?'<div class="plan-chooser" aria-label="选择调查计划">'+rows.map(p=>b(lot(p.id)+' · '+amount(p.delta),'targetPlan',p.id,targetPlan()===p.id?'mint-pill':'','aria-pressed="'+(targetPlan()===p.id)+'"')).join('')+'</div>':'<p>当前范围暂无投放计划可选，可调整时间或商品。</p>')+
+ (ms.length?'<p class="panel-note">选择素材可查看承诺、落地版本和原始记录。</p>':'')+
  b('恢复系统推荐','targetPlan','','plain')+'</details>';
 }
 function plansBlock(rows){
@@ -250,17 +249,37 @@ function chosenAsset(ms){
  '<div class="action-row">'+b(S.showRaw?'收起原始记录':'查看原始记录','toggleRaw','','plain','aria-expanded="'+!!S.showRaw+'"')+b(S.only===m.id?'恢复整组调查':'仅调查这条素材','only',S.only===m.id?'':m.id,'plain')+'</div>'+
  (S.showRaw?'<div class="raw-drawer"><h3>原始素材记录</h3><p>'+asset(m.id)+' · '+m.id+' / '+m.sku+' / '+m.version+'</p>'+m.records.map(x=>'<div><code>'+x.key+'</code><span>'+day(x.day)+' · '+money(x.sp)+' · ROI '+(x.sp?N(ratio(x.gmv,x.sp),2):'无投放花费')+'</span></div>').join('')+'</div>':'')+'</section>';
 }
-roiView=function(){
- const [v,p]=compare(), rows=eligibleRows(), rec=recommendation(), target=targetPlan(), ms=materials();
- const summary='<p class="case-metrics">投放回报 '+(p.sp?N(p.roi,2):'无基期花费')+' → '+(v.sp?N(v.roi,2):'无本期花费')+' · 花费 '+money(p.sp)+' → '+money(v.sp)+' · 归因成交额 '+money(p.gmv)+' → '+money(v.gmv)+'</p>';
- const why=rec?'该计划比上期多花 '+money(rec.delta)+(rows.reduce((a,x)=>a+x.delta,0)>0?'，占整体新增花费 '+N(rec.delta/rows.reduce((a,x)=>a+x.delta,0)*100,1)+'%。':'。'):'当前没有发现花费增加的计划。可以在当前范围核对样本，或先调整筛选。';
- return crumb('投放异常')+compactTitle('投放异常详情',queryContext(null),summary)+
- '<section class="surface event-surface"><div class="flow-start"><div><h2>'+(S.redoFrom?'沿用上次调查范围':S.targetPlan?'本次调查范围':'建议先查')+'</h2><strong>'+(target?lot(target):'当前筛选范围')+'</strong><p>'+(S.only?'只核查「'+asset(S.only)+'」。':S.targetPlan&&S.targetPlan!==rec?.id?'已使用你选择的计划。Agent 会核对该计划的变化。':why)+'</p></div>'+(matchDraft(target,S.only)?resumeButton(matchDraft(target,S.only)):b('开始 Agent 调查 '+icon('arrow'),'start','','primary'))+'</div>'+
- scopeControls(rows,ms)+plansBlock(rows)+
- '<details class="flow-scope" id="asset-explore"'+(S.material||S.explore?' open':'')+'><summary>查看素材分析'+(S.plan?' · '+lot(S.plan):'')+'</summary>'+
- (ms.length?'<div class="buttons">'+b('按花费','sort','sp',S.sort==='sp'?'mint-pill':'')+b('按投放回报','sort','roi',S.sort==='roi'?'mint-pill':'')+'</div>'+scatter(ms)+materialTable(ms)+chosenAsset(ms):'<p>当前计划和时间范围内没有在投素材。可选择其他计划或调整时间。</p>')+'</details></section>'+
- '<div class="action-row">'+mainBack()+'</div>';
-};
+function roiMetricStrip(current,prior){
+ const items=[
+  ['投放 ROI',N(current.roi,2),change(current.roi,prior.roi),'x'],
+  ['投放花费',money(current.sp),change(current.sp,prior.sp),'¥'],
+  ['归因成交额',money(current.gmv),change(current.gmv,prior.gmv),'¥'],
+  ['支付转化率',Number.isFinite(current.cvr)?N(current.cvr*100,2)+'%':'无访客',change(current.cvr,prior.cvr),'%']
+ ];
+ return '<section class="roi-metric-strip" aria-label="投放关键指标">'+items.map(([label,value,delta])=>'<article class="roi-metric"><span>'+label+'</span><strong>'+value+'</strong><small class="'+(Number.isFinite(delta)&&delta<0?'is-down':Number.isFinite(delta)&&delta>0?'is-up':'')+'">'+(Number.isFinite(delta)?pct(delta):'无可比基准')+' <i>较前一等长区间</i></small></article>').join('')+'</section>';
+}
+function roiPlanTable(rows){
+ const visible=S.showPlans?rows:rows.slice(0,((innerHeight||900)<820?2:3));
+ if(!visible.length)return '<p class="empty">当前范围没有可比较的投放计划。</p>';
+ return '<div class="table-wrap roi-plan-table"><table><thead><tr><th>投放计划</th><th>渠道</th><th>商品</th><th>花费</th><th>归因成交</th><th>ROI</th><th>花费变化</th><th>调查</th></tr></thead><tbody>'+visible.map(p=>'<tr class="'+(targetPlan()===p.id?'selected':'')+'"><td>'+b('<strong>'+p.id+'</strong><small>'+lot(p.id)+'</small>','targetPlan',p.id,'plain','aria-pressed="'+(targetPlan()===p.id)+'"')+'</td><td>'+name(D.chans,p.c)+'</td><td>'+name(D.skus,p.sku)+'</td><td>'+money(p.sp)+'</td><td>'+money(p.gmv)+'</td><td><strong>'+ (Number.isFinite(p.roi)?N(p.roi,2):'—')+'</strong></td><td><span class="'+(p.delta>0?'roi-delta-up':p.delta<0?'roi-delta-down':'')+'">'+amount(p.delta)+'</span></td><td>'+b('设为调查对象','targetPlan',p.id,'plain')+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length>5?b(S.showPlans?'收起计划':'查看全部 '+rows.length+' 个计划','showPlans','','plain'):'');
+}
+function roiAgentCard(target,rec,why,ms){
+ const selected=ms.find(m=>m.id===S.material),draft=matchDraft(target,S.only);
+ return '<section class="roi-agent-card"><div class="roi-card-kicker"><span class="roi-agent-mark">AI</span><span>AGENT 调查判断</span><span class="badge risk">优先核查</span></div><h2>'+(target?lot(target):'当前筛选范围')+'</h2><p>'+why+'</p>'+(selected?'<div class="roi-selected-asset"><span>当前选中素材</span><strong>'+selected.id+' · '+selected.claims+'</strong></div>':'')+'<div class="roi-agent-meta"><span>调查范围</span><b>'+rangeName(S.start,S.end)+'</b><span>商品</span><b>'+name(D.skus,S.sku)+'</b></div><div class="buttons">'+(draft?resumeButton(draft):b('开始 Agent 调查 '+icon('arrow'),'start','','primary'))+'</div></section>';
+}
+function roiView(){
+ const [current,prior]=compare(),rows=eligibleRows(),rec=recommendation(),target=targetPlan(),ms=materials();
+ const net=rows.reduce((sum,p)=>sum+p.delta,0);
+ const why=rec?'该计划比前期多花 '+money(rec.delta)+(net>0?'，占整体新增花费 '+N(rec.delta/net*100,1)+'%。':'。'):'当前范围没有可比较的花费增量，建议先检查数据范围。';
+ const summary='<p class="case-metrics">ROI '+N(prior.roi,2)+' → '+N(current.roi,2)+' · 消耗 '+money(prior.sp)+' → '+money(current.sp)+' · 归因成交 '+money(prior.gmv)+' → '+money(current.gmv)+'</p>';
+ const headerFilters='<div class="filters roi-header-filters">'+params()+'</div>';
+ const start='<section class="flow-start roi-flow-start"><div><h2>当前优先调查</h2><strong>'+(target?lot(target):'当前筛选范围')+'</strong><p>'+(S.only?'只核查「'+asset(S.only)+'」。':why)+'</p></div>'+(matchDraft(target,S.only)?resumeButton(matchDraft(target,S.only)):b('开始 Agent 调查 '+icon('arrow'),'start','','primary'))+'</section>';
+ const plans=panel('计划表现','按增量定位异常计划 · 点击计划锁定调查对象',roiPlanTable(rows),'<span class="badge">'+rows.length+' 个计划</span>','roi-panel');
+ const materialContent=ms.length?'<div class="roi-material-grid"><div>'+scatter(ms)+'</div><div class="roi-material-table">'+materialTable(ms)+'</div></div>'+chosenAsset(ms):'<p class="empty">当前计划和时间范围内没有在投素材。</p>';
+ const materialPanel=panel('素材效率与商品权益','花费、ROI、素材承诺与实际落地版本',materialContent,'<div class="buttons">'+b('按花费','sort','sp',S.sort==='sp'?'primary':'')+b('按 ROI','sort','roi',S.sort==='roi'?'primary':'')+'</div>','roi-panel');
+ const side='<aside class="roi-side">'+roiAgentCard(target,rec,why,ms)+panel('调查范围','日期、渠道、商品和计划',scopeControls(rows,ms),'','roi-panel')+'</aside>';
+ return crumb('投放分析')+compactTitle('投放分析',headerFilters,summary)+'<div class="roi-workspace"><div class="roi-main">'+roiMetricStrip(current,prior)+plans+materialPanel+'</div>'+side+'</div><div class="action-row">'+mainBack('返回经营罗盘')+'</div>';
+}
 agentView=function(){
  const a=S.analysis, waiting=S.needsFollowup, status=waiting?'证据已保留，等待继续补查':S.progress<3?(S.progress===1?'正在核对素材和流量表现':'正在比较正常对照'):'调查已完成，可以查看处置建议';
  const current=S.runPlan?lot(S.runPlan):'当前筛选范围';
