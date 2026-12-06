@@ -264,9 +264,9 @@ function v3MInspectorContent(info){
  const metrics=(info.metrics||[]).map(x=>'<div><span>'+v3Esc(x[0])+'</span><b>'+v3Esc(x[1])+'</b></div>').join('');
  return '<div class="v3m-product-overview"><div class="v3m-product-mark"><div class="v3m-book-stack"><i></i><i></i><i></i></div><span>'+v3Esc(({product:'商品',ads:'投放',channel:'渠道',inventory:'库存',trade:'交易',service:'服务'})[info.group]||'业务')+'</span></div><div class="v3m-product-copy"><b>'+v3Esc(info.title)+'</b><small>'+v3Esc(info.subtitle)+'</small></div></div><div class="v3m-inspector-metrics">'+metrics+'</div><div class="v3m-inspector-facts">'+facts+'</div><div class="v3m-observation"><b>'+v3MIcon('graph',15)+' Agent 初步判断</b><p>'+v3Esc(info.insight)+'</p></div><div class="v3m-next-actions"><b>下一步处置建议</b><label><input type="checkbox" data-action="v3MasterTask" data-val="version" '+(S.v3Tasks?.version?'checked':'')+'>核实素材与商品版本变化</label><label><input type="checkbox" data-action="v3MasterTask" data-val="control" '+(S.v3Tasks?.control?'checked':'')+'>对照正常计划与素材表现</label><label><input type="checkbox" data-action="v3MasterTask" data-val="supply" '+(S.v3Tasks?.supply?'checked':'')+'>确认库存补货与到货时间</label></div>';
 }
-function v3MInspector(){
+function v3MInspector(mobile=false){
  const info=v3MObjectInfo(),tabs=[['overview','概览'],['relations','关联关系（'+(info.relations?.length||0)+'）'],['evidence','证据（'+(info.evidence?.length||0)+'）'],['conclusion','调查结论']];
- return '<aside class="v3m-inspector"><header><div><h2>'+v3MIcon('product',20)+'对象详情 · '+v3Esc(info.title)+'</h2></div><em>'+v3Esc(info.status)+'</em></header><nav class="v3m-inspector-tabs">'+tabs.map(([id,label])=>'<button data-action="v3MasterInspectorTab" data-val="'+id+'" aria-pressed="'+((S.v3InspectorTab||'overview')===id)+'">'+label+'</button>').join('')+'</nav><div class="v3m-inspector-body">'+v3MInspectorContent(info)+'</div><footer><button class="v3m-investigate" data-action="v3MasterInvestigate">'+v3Esc(info.action||'打开分析')+' '+v3MIcon('arrow',16)+'</button></footer></aside>';
+ return '<aside class="v3m-inspector '+(mobile?'is-mobile-screen':'')+'"><header>'+(mobile?'<button class="v3m-mobile-back" data-action="v3MasterMobileBack">'+v3MIcon('arrow',15)+'关系地图</button>':'')+'<div><h2>'+v3MIcon('product',20)+'对象详情 · '+v3Esc(info.title)+'</h2></div><em>'+v3Esc(info.status)+'</em></header><nav class="v3m-inspector-tabs">'+tabs.map(([id,label])=>'<button data-action="v3MasterInspectorTab" data-val="'+id+'" aria-pressed="'+((S.v3InspectorTab||'overview')===id)+'">'+label+'</button>').join('')+'</nav><div class="v3m-inspector-body">'+v3MInspectorContent(info)+'</div><footer><button class="v3m-investigate" data-action="v3MasterInvestigate">'+v3Esc(info.action||'打开分析')+' '+v3MIcon('arrow',16)+'</button></footer></aside>';
 }
 function v3MSearchItems(q){
  const s=q.toLowerCase().trim();if(!s)return [];
@@ -293,7 +293,9 @@ function v3MTimeline(){
 }
 function v3MHome(){
  S.v3SelectedObject||='product|sku|SKU-042';
- return '<section class="command-center v3m-command"><div class="v3m-home-head">'+v3MHeader()+'</div>'+v3MKpis()+v3MFilters()+'<section class="v3m-workspace">'+v3MDimensions()+v3MGraphCard()+v3MInspector()+'</section>'+v3MTimeline()+'</section>';
+ const mobile=innerWidth<=760,pane=S.v3MobilePane||'graph';
+ const workspace=mobile?(pane==='inspector'?v3MInspector(true):v3MGraphCard()):v3MDimensions()+v3MGraphCard()+v3MInspector();
+ return '<section class="command-center v3m-command"><div class="v3m-home-head">'+v3MHeader()+'</div>'+v3MKpis()+v3MFilters()+'<section class="v3m-workspace '+(mobile?'is-mobile-workspace':'')+'">'+workspace+'</section>'+(mobile?'':v3MTimeline())+'</section>';
 }
 function v3MProductView(){
  const c=metrics(S.start,S.end),rows=D.skus.map(([sku,label])=>{
@@ -361,15 +363,16 @@ function v3MStartInvestigation(){
 const v3MasterBaseAct=act;
 act=function(k,v=''){
  if(k==='home'||k==='ccOpenHome')S.v3NavRoute='home';
- if(k==='v3SelectDimension'){S.v3Dimension=v||'all';S.v3GraphScope=S.v3Dimension==='all'?'all':'dimension';S.v3GraphMode='network';draw();return;}
+ if(k==='v3SelectDimension'){S.v3Dimension=v||'all';S.v3GraphScope=S.v3Dimension==='all'?'all':'dimension';S.v3GraphMode='network';if(innerWidth<=760){S.v3InspectorMode='dimension';S.v3MobilePane='inspector';}draw();return;}
  if(k==='v3MasterOpenDimension'){if(v==='channel'){S.v3NavRoute='channels';v3MasterBaseAct('ccOpenChannelSource','all');return;}const routes={ads:'roi',product:'product',trade:'cvr',inventory:'stock',service:'service'};if(routes[v])wbRouteHandler(routes[v]);return;}
- if(k==='v3MasterSelectObject'){S.v3SelectedObject=v;S.v3SelectedRelation=null;const p=String(v).split('|');S.v3Dimension=p[0]==='product'?'product':p[0]==='ads'?'ads':p[0];S.v3GraphScope=S.v3Dimension==='all'?'all':'dimension';S.v3InspectorTab='overview';draw();return;}
+ if(k==='v3MasterSelectObject'){S.v3SelectedObject=v;S.v3SelectedRelation=null;S.v3InspectorMode='object';const p=String(v).split('|');S.v3Dimension=p[0]==='product'?'product':p[0]==='ads'?'ads':p[0];S.v3GraphScope=S.v3Dimension==='all'?'all':'dimension';S.v3InspectorTab='overview';if(innerWidth<=760)S.v3MobilePane='inspector';draw();return;}
  if(k==='v3MasterSelectRelation'){S.v3SelectedRelation=v;S.v3InspectorTab='relations';draw();return;}
  if(k==='v3MasterInspectorTab'){S.v3InspectorTab=v;draw();return;}
+ if(k==='v3MasterMobileBack'){S.v3MobilePane='graph';draw();return;}
  if(k==='v3MasterRangeMenu'){S.v3RangeOpen=!S.v3RangeOpen;draw();return;}
- if(k==='v3MasterRange'){const [a,z]=v.split(':').map(Number);if(!a||!z||z>35&&!v3MHasApprovedReview())return;if(z>35){S.v3RangeOpen=false;wbRouteHandler('watch');return;}S.start=a;S.end=z;S.v3RangeOpen=false;S.v3Dimension='all';S.v3GraphScope='all';S.v3InspectorTab='overview';S.v3SelectedObject='product|sku|SKU-042';clearRun();draw();return;}
+ if(k==='v3MasterRange'){const [a,z]=v.split(':').map(Number);if(!a||!z||z>35&&!v3MHasApprovedReview())return;if(z>35){S.v3RangeOpen=false;wbRouteHandler('watch');return;}S.start=a;S.end=z;S.v3RangeOpen=false;S.v3Dimension='all';S.v3GraphScope='all';S.v3InspectorTab='overview';S.v3MobilePane='graph';S.v3SelectedObject='product|sku|SKU-042';clearRun();draw();return;}
  if(k==='v3MasterToggleFilters'){S.v3FilterOpen=!S.v3FilterOpen;draw();return;}
- if(k==='v3MasterReset'){S.start=29;S.end=35;S.c='all';S.sku='all';S.plan=null;S.material=null;S.v3Dimension='all';S.v3GraphScope='all';S.v3InspectorTab='overview';S.v3SelectedObject='product|sku|SKU-042';S.v3Search='';S.v3FilterOpen=false;S.v3RangeOpen=false;S.v3Tasks={};clearRun();draw();return;}
+ if(k==='v3MasterReset'){S.start=29;S.end=35;S.c='all';S.sku='all';S.plan=null;S.material=null;S.v3Dimension='all';S.v3GraphScope='all';S.v3InspectorTab='overview';S.v3MobilePane='graph';S.v3SelectedObject='product|sku|SKU-042';S.v3Search='';S.v3FilterOpen=false;S.v3RangeOpen=false;S.v3Tasks={};clearRun();draw();return;}
  if(k==='v3MasterTask'){S.v3Tasks||={};S.v3Tasks[v]=!S.v3Tasks[v];draw();return;}
  if(k==='ccOpenCase'){v3MasterBaseAct(k,v);S.v3NavRoute=({agent:'agent',review:'review',result:'review',channels:'channels',roi:'roi'}[S.view]||'cases');draw();return;}
  if(k==='v3MasterInvestigate'){v3MStartInvestigation();return;}
